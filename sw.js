@@ -1,6 +1,6 @@
 // Offline support for Play Garden.
 // After changing index.html, bump VERSION so tablets pick up the new copy.
-const VERSION = 'play-garden-v1';
+const VERSION = 'play-garden-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
