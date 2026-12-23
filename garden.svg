@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#89d9fa"/><stop offset=".44" stop-color="#e1f9f4"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#d2ef8d"/><stop offset=".5" stop-color="#b4e87e"/><stop offset="1" stop-color="#88d56f"/>
+    </linearGradient>
+    <linearGradient id="leaves" x2=".2" y2="1">
+      <stop stop-color="#9dda51"/><stop offset=".6" stop-color="#61c663"/><stop offset="1" stop-color="#32a962"/>
+    </linearGradient>
+    <g id="cloud" fill="#fff" opacity=".86">
+      <path d="M21 51a16 16 0 0 1 0-32q4 0 9 2a28 28 0 0 1 54 3a20 20 0 0 1 37 8a10 10 0 0 1-2 20Z"/>
+    </g>
+    <g id="tree">
+      <rect x="-4" y="-52" width="8" height="54" rx="4" fill="#76b476"/>
+      <path d="M0-14Q-28-14-25-41T0-92Q19-90 24-46T0-14" fill="#77cf87"/>
+      <ellipse cx="-9" cy="-63" rx="5" ry="11" transform="rotate(19 -9 -63)" fill="#a8e68e"/>
+    </g>
+    <g id="picket">
+      <path d="M0 67V11L12 1 24 11V67Z" fill="#e5ad73"/>
+      <path d="M0 64V10L10 1Q12-1 14 1L21 8V64Z" fill="#fff2c4"/>
+      <circle cx="11" cy="25" r="2" fill="#d49466"/>
+    </g>
+    <pattern id="fence" width="38" height="75" patternUnits="userSpaceOnUse">
+      <path d="M0 25H38M0 49H38" stroke="#dfab71" stroke-width="15"/>
+      <path d="M0 23H38M0 47H38" stroke="#ffdda5" stroke-width="11"/>
+      <use href="#picket"/>
+    </pattern>
+    <g id="apple">
+      <path d="M0 4Q-12-9-15-11Q-4-13 0-5" fill="#178854"/>
+      <path d="M0 5Q0-6 6-8" stroke="#8d5640" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M0 3C-22-6-21 22-9 28Q-5 30 0 28C7 34 19 18 15 8Q11-2 0 3" fill="#ff6456"/>
+      <ellipse cx="-8" cy="10" rx="3" ry="5" transform="rotate(22 -8 10)" fill="#ffbda1"/>
+    </g>
+    <g id="bush">
+      <path d="M0 0Q-6-47 32-36C34-86 98-82 97-50Q131-58 135-24Q168-28 170 0Z" fill="#54b96a"/>
+      <path d="M0 0Q5-37 38-17Q68-65 96-20Q117-43 149 0" fill="#73cc61"/>
+      <path d="M59-51q2-13 15-11M109-38q9-1 12 7" fill="none" stroke="#a0e279" stroke-linecap="round" stroke-width="6"/>
+    </g>
+    <g id="tuft" fill="#51b568">
+      <path d="M0 0Q-19-4-19-12Q-13-16-3-6Q-6-24 0-23Q6-24 4-5Q14-17 20-13Q20-3 0 0"/>
+    </g>
+    <g id="daisy">
+      <path d="M0 0L-1 25" stroke="#329f5c" stroke-width="4"/>
+      <use href="#tuft" transform="translate(0 26) scale(.65)"/>
+      <g fill="#fffdf2">
+        <circle cy="-9" r="7"/><circle cx="9" cy="-2" r="7"/><circle cx="6" cy="9" r="7"/>
+        <circle cx="-6" cy="9" r="7"/><circle cx="-9" cy="-2" r="7"/>
+      </g>
+      <circle r="6" fill="#ffb629"/>
+    </g>
+    <pattern id="lawn" width="157" height="87" patternUnits="userSpaceOnUse">
+      <use href="#tuft" transform="translate(24 24) scale(.52)" opacity=".58"/>
+      <ellipse cx="96" cy="62" rx="9" ry="3" fill="#65b951" opacity=".52"/>
+      <ellipse cx="118" cy="59" rx="5" ry="2.5" fill="#65b951" opacity=".42"/>
+      <ellipse cx="72" cy="18" rx="6" ry="3" fill="#e9f7a0" opacity=".9"/>
+    </pattern>
+    <g id="edge">
+      <path d="M0 100V14Q30 11 34 52Q67 30 84 70Q127 54 152 100" fill="#41b779"/>
+      <path d="M0 100V53Q35 43 57 89Q84 72 104 100" fill="#259f68"/>
+      <use href="#daisy" x="17" y="20"/>
+      <use href="#daisy" transform="translate(67 44) scale(.74)"/>
+      <use href="#tuft" transform="translate(43 90) scale(1.4)" style="fill:#a3e074"/>
+      <circle cx="116" cy="81" r="6" fill="#ffcc43"/>
+      <circle cx="86" cy="77" r="4" fill="#ffe88b"/>
+    </g>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#sky)"/>
+  <svg x="12%" y="4%" width="25%" height="14%" viewBox="0 0 130 55"><use href="#cloud"/></svg>
+  <svg x="36%" y="14%" width="14%" height="9%" viewBox="0 0 130 55"><use href="#cloud"/></svg>
+  <svg x="76%" y="5%" width="22%" height="10%" viewBox="0 0 130 55"><use href="#cloud"/></svg>
+  <svg x="49%" y="1%" width="23%" height="26%" viewBox="-72 -72 144 144">
+    <circle r="70" fill="#fff9b2" opacity=".35"/>
+    <circle r="59" stroke="#ffcf53" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 29.9" fill="none"/>
+    <circle r="47" fill="#ffcb47"/><circle r="44" cy="-3" fill="#ffe461"/>
+    <g fill="#683f35"><circle cx="-16" r="4"/><circle cx="16" r="4"/></g>
+    <g fill="#ffa15d"><ellipse cx="-26" cy="9" rx="8" ry="5"/><ellipse cx="26" cy="9" rx="8" ry="5"/></g>
+    <path d="M-7 9Q0 18 7 9" stroke="#683f35" stroke-linecap="round" stroke-width="4" fill="none"/>
+  </svg>
+  <svg width="100%" height="100%" viewBox="0 0 1000 540" preserveAspectRatio="none">
+    <path d="M0 132Q134 80 304 157Q428 68 652 170Q882 51 1000 121V272H0" fill="#97dc96"/>
+    <path d="M0 164Q131 68 391 178Q613 123 783 184Q908 122 1000 143V259H0" fill="#ace576"/>
+    <use href="#tree" transform="translate(245 183) scale(.65)"/>
+    <use href="#tree" transform="translate(277 187) scale(.48)"/>
+    <use href="#tree" transform="translate(666 182) scale(.62)"/>
+    <use href="#tree" transform="translate(945 160) scale(.88)"/>
+    <path d="M0 171Q238 133 392 172T803 165T1000 150V264H0" fill="#75cb70"/>
+    <rect x="90" y="150" width="840" height="75" fill="url(#fence)"/>
+    <use href="#bush" x="132" y="215"/><use href="#bush" transform="translate(720 213) scale(-.7 .6)"/>
+    <use href="#bush" x="871" y="209"/>
+    <path id="ground" d="M0 217Q216 191 483 206Q703 222 1000 192V540H0Z" fill="url(#grass)"/>
+    <use href="#ground" fill="url(#lawn)" opacity=".5"/>
+    <rect y="224" width="1000" height="316" fill="url(#lawn)" opacity=".75"/>
+    <path d="M796 190Q725 212 796 230Q840 240 870 264Q912 294 1000 278V245Q932 257 867 232Q778 208 824 190" fill="#fbe39c"/>
+    <path d="M0 234Q136 258 230 225M1000 320Q922 350 790 336M40 420Q135 450 202 432" stroke="#e3f58c" stroke-width="10" opacity=".45" fill="none" stroke-linecap="round"/>
+    <use href="#daisy" x="209" y="239"/><use href="#daisy" x="944" y="299"/>
+    <use href="#daisy" transform="translate(234 249) scale(.7)"/>
+    <use href="#daisy" x="779" y="449"/><use href="#daisy" x="183" y="438"/>
+    <use href="#daisy" transform="translate(809 460) scale(.7)"/>
+  </svg>
+
+  <!-- The cottage and tree keep their proportions when a tablet rotates. -->
+  <svg x="65%" y="6%" width="32%" height="32%" viewBox="0 0 230 200" preserveAspectRatio="xMidYMax meet">
+    <rect x="41" y="80" width="150" height="110" rx="12" fill="#ffdfa0"/>
+    <path d="M39 113L116 40L192 113V134L116 67L39 134" fill="#f6b466"/>
+    <rect x="155" y="33" width="24" height="47" rx="5" fill="#ca6552"/>
+    <rect x="151" y="29" width="32" height="12" rx="5" fill="#ae584b"/>
+    <path d="M30 107L107 30Q116 21 125 30L202 107Q214 124 193 123L116 54L38 123Q17 126 30 107" fill="#c34d4d"/>
+    <path d="M28 98L105 19Q116 8 127 19L203 98Q215 115 193 114L116 45L38 114Q16 118 28 98" fill="#ff7654"/>
+    <path d="M72 65L109 27Q116 21 123 27L140 45" stroke="#ffab72" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <circle cx="116" cy="93" r="16" fill="#75cdf0" stroke="#fff6db" stroke-width="7"/>
+    <path d="M92 191V148A24 24 0 0 1 140 148V191" fill="#ad6440" stroke="#fff4d3" stroke-width="6"/>
+    <path d="M98 150Q100 130 116 130V190H98" fill="#c7814f"/>
+    <circle cx="130" cy="162" r="4" fill="#ffdd71"/>
+    <g fill="#91dceb" stroke="#fff6db" stroke-width="6"><rect x="53" y="133" width="23" height="29" rx="6"/><rect x="155" y="133" width="23" height="29" rx="6"/></g>
+    <use href="#bush" transform="translate(0 198) scale(.51)"/>
+    <use href="#bush" transform="translate(226 198) scale(-.45 .48)"/>
+    <use href="#daisy" transform="translate(53 173) scale(.7)"/>
+  </svg>
+  <svg x="-7%" y="0" width="33%" height="48%" viewBox="0 0 318 302" preserveAspectRatio="xMidYMax meet">
+    <ellipse cx="160" cy="280" rx="127" ry="18" fill="#51b866" opacity=".38"/>
+    <path d="M111 281Q145 249 131 169L188 169Q175 247 211 281Q188 283 158 271Q145 287 111 281" fill="#a65e3d"/>
+    <path d="M144 255L153 194M151 230L119 203" stroke="#d38a4f" stroke-width="13" stroke-linecap="round"/>
+    <path d="M79 188C-20 190 0 71 71 78C64 1 183-21 206 44C273 11 312 78 284 112C334 174 263 225 222 189Q185 242 131 205Q84 216 79 188" fill="#34a75c"/>
+    <path d="M64 175C-11 148 15 62 74 70C88 4 172-15 206 44C270 13 305 80 284 112C317 151 259 195 220 164Q186 223 127 178Q93 203 64 175" fill="url(#leaves)"/>
+    <path d="M98 61Q112 31 143 30M54 99L62 93" fill="none" stroke="#c1e96d" stroke-width="15" stroke-linecap="round"/>
+    <use href="#apple" x="80" y="105"/><use href="#apple" x="167" y="62"/><use href="#apple" x="226" y="111"/><use href="#apple" x="138" y="143"/>
+    <use href="#bush" transform="translate(0 292) scale(.73)"/>
+  </svg>
+  <svg width="22%" y="74%" height="26%" viewBox="0 0 155 100" preserveAspectRatio="xMinYMax meet"><use href="#edge"/></svg>
+  <svg x="78%" width="22%" y="74%" height="26%" viewBox="0 0 155 100" preserveAspectRatio="xMaxYMax meet"><use href="#edge" transform="translate(155 0) scale(-1 1)"/></svg>
+</svg>
