@@ -28,23 +28,27 @@ button:focus-visible{outline:4px solid #6fb7ff;outline-offset:3px}
 h1,h2,h3{font-weight:700}
 
 /* ---------- Home ---------- */
-.app{max-width:1100px;margin:18px auto;min-height:calc(100vh - 36px);padding:20px 24px 110px;background:var(--paper);border-radius:30px;box-shadow:0 12px 48px #293a5014}
+:root{--page-height:100vh;--nav-height:76px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+@supports (height:100dvh){:root{--page-height:100dvh}}
+.app{max-width:1100px;margin:auto;min-height:var(--page-height);display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(var(--nav-height) + var(--safe-bottom) + 26px) max(24px,env(safe-area-inset-left));background:var(--paper);box-shadow:0 12px 48px #293a5014}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;line-height:1.15}
 .logo{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#ffdc82;font-size:28px}
 .logo span{animation:sway 3s ease-in-out infinite alternate;display:block}
-.tools{display:flex;gap:8px}
 .pill{background:#f2f0e9;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:500;white-space:nowrap}
-.pill.green{background:#e6f3df}
 .pill.on{background:#ffd56b}
 .pill.off{background:#fde1dc}
-.welcome{margin:18px 0 26px;padding:22px 28px;border-radius:26px;background:linear-gradient(120deg,#ccebd0,#dcf2e2);display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
-.welcome h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 6px}
-.welcome p{margin:0;font-size:17px}
+#soundToggle{min-height:44px}
+#homeView{display:flex;flex-direction:column;flex:1}
+.welcome{margin:14px 0 18px;padding:12px 22px;border-radius:22px;background:linear-gradient(120deg,#ccebd0,#dcf2e2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.welcome h1{font-size:clamp(26px,4vw,34px);line-height:1.05;margin:0 0 2px}
+.welcome p{margin:0;font-size:19px}
 .players{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .player{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;padding:10px 14px 8px;border-radius:22px;background:#ffffffb0;font-weight:600;font-size:18px;box-shadow:0 3px 0 #b9dcb9;transition:transform .15s,box-shadow .15s}
 .player .av{font-size:46px;line-height:1.1}
-.player small{font-size:13px;font-weight:500;color:var(--muted)}
+.player small{font-size:14px;font-weight:500;color:#45586a}
+#homePlayers .player{min-width:140px;display:grid;column-gap:10px;grid-template-columns:auto 1fr;text-align:left;padding:8px 15px;line-height:1.15}
+#homePlayers .av{font-size:39px;grid-row:1 / 3}
 .player.on{background:#fff;box-shadow:0 0 0 4px #5fb36f,0 5px 0 #5fb36f;transform:translateY(-2px)}
 .player:active{transform:scale(.95)}
 .players.big .player{min-width:130px;padding:16px 18px 12px;font-size:22px;box-shadow:var(--shadow);background:#fff}
@@ -52,21 +56,19 @@ h1,h2,h3{font-weight:700}
 .section{display:flex;align-items:baseline;gap:10px;margin:0 2px 14px;flex-wrap:wrap}
 .section h2{font-size:26px;margin:0}
 .section span{font-size:14px;color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
-.tile{display:flex;flex-direction:column;text-align:left;min-width:0;padding:8px 8px 12px;border-radius:28px;background:#fff;box-shadow:0 6px 0 #ece4d3,0 12px 26px #293a500f;transition:transform .15s,box-shadow .15s;animation:tilePop .45s both}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:18px;max-height:660px}
+.tile{display:flex;flex-direction:column;text-align:left;min-width:0;padding:8px 8px 10px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #ece4d3,0 12px 26px #293a500f;transition:transform .15s,box-shadow .15s;animation:tilePop .45s both}
 .tile:nth-child(2){animation-delay:.04s}.tile:nth-child(3){animation-delay:.08s}.tile:nth-child(4){animation-delay:.12s}.tile:nth-child(5){animation-delay:.16s}.tile:nth-child(6){animation-delay:.2s}.tile:nth-child(7){animation-delay:.24s}.tile:nth-child(8){animation-delay:.28s}
 .tile:hover{transform:translateY(-3px)}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 #ece4d3,0 6px 14px #293a500f}
-.thumb{position:relative;aspect-ratio:1.12;border-radius:22px;overflow:hidden;box-shadow:inset 0 -6px 0 #0000000d}
-.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb{position:relative;flex:1;min-height:96px;border-radius:19px;overflow:hidden;box-shadow:inset 0 -6px 0 #0000000d}
+.art{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .badge{position:absolute;top:8px;left:8px;background:#ffffffe0;border-radius:12px;padding:3px 9px;font-size:14px;font-weight:600}
-.tileFoot{display:flex;align-items:center;gap:8px;margin:10px 4px 0}
-.tileFoot>div{flex:1;min-width:0}
-.tile h3{font-size:19px;line-height:1.15;margin:0}
-.tile p{font-size:14px;color:var(--muted);margin:3px 0 0;line-height:1.2}
+.tileFoot{display:flex;align-items:center;gap:3px;margin:7px 4px 0;min-height:42px}
+.tile h3{flex:1;min-width:0;font-size:clamp(16px,1.85vw,19px);line-height:1.15;margin:0}
 .go{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);box-shadow:0 3px 0 #0000001f}
 .go svg{width:16px;height:16px;margin-left:3px}
-.thumb .monster{position:absolute;left:50%;top:52%;margin:0;transform:translate(-50%,-50%) scale(.62)}
+.thumb .monster{position:absolute;left:50%;top:52%;margin:0;transform:translate(-50%,-50%);width:80%;height:76%}
 /* little looping animations inside the tile pictures */
 .art .a-bob{animation:artBob 2.4s ease-in-out infinite alternate}
 .art .a-bob.d1{animation-delay:-.8s}.art .a-bob.d2{animation-delay:-1.6s}
@@ -86,10 +88,10 @@ h1,h2,h3{font-weight:700}
 @keyframes hopArt{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
 @keyframes traceA{0%{stroke-dashoffset:126}55%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes tapArt{to{transform:rotate(-16deg)}}
-.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(1100px,100%);height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fffdf8f0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #eee9df;display:flex;justify-content:space-around;align-items:center}
-.nav button{color:#75818a;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:500;padding:6px 20px;border-radius:16px}
+.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(1100px,100%);height:calc(var(--nav-height) + var(--safe-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fffdf8f0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #eee9df;display:flex;justify-content:space-around;align-items:center}
+.nav button{color:#485a68;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:500;padding:6px 20px;border-radius:16px}
 .nav b{font-size:25px;line-height:1.1}
-.nav .current{color:var(--good);background:#eaf5e6}
+.nav .current{color:#327549;background:#eaf5e6}
 
 /* ---------- Sticker book ---------- */
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:14px;padding:18px;border-radius:26px;background:#fff6e0;margin-top:16px}
@@ -108,6 +110,7 @@ h1,h2,h3{font-weight:700}
 .gtitle h1{font-size:clamp(22px,4vw,38px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .speaker{width:58px;height:58px;border-radius:50%;background:var(--warm);box-shadow:0 4px 0 #ecc766;font-size:28px;flex:none}
 .speaker.talking{animation:pulse .6s ease-in-out infinite alternate}
+.speaker:disabled,#testVoice:disabled{background:#f2f0e9;box-shadow:none;cursor:default}
 .playarea{max-width:960px;margin:auto;text-align:center}
 .dots{display:flex;gap:9px;justify-content:center;margin:16px 0 6px;min-height:14px}
 .dot{width:14px;height:14px;background:#dedbd2;border-radius:50%;transition:background .3s,transform .3s}
@@ -216,7 +219,7 @@ h1,h2,h3{font-weight:700}
 .traceSvg .tl.mid{stroke-dasharray:3 3}
 .traceSvg .track{fill:none;stroke:#efe9dc;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
 .traceSvg .guide{fill:none;stroke:#bdb39f;stroke-width:1.4;stroke-dasharray:.1 4;stroke-linecap:round}
-.traceSvg .ink{fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.traceSvg .ink{visibility:hidden;fill:none;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 .traceSvg .startMark circle{fill:#4cc46a;stroke:#fff;stroke-width:1.6}
 .traceSvg .startMark text{fill:#fff;font-size:7px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:Fredoka,sans-serif}
 .traceSvg .startMark .pulse{fill:none;stroke:#4cc46a;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ping 1.2s ease-out infinite}
@@ -291,29 +294,178 @@ h1,h2,h3{font-weight:700}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--rot))}}
 
 /* ---------- Responsive ---------- */
-@media(max-width:920px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){
- .app{margin:0;border-radius:0;min-height:100vh;padding:14px 14px 100px}
- .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
- .welcome{padding:16px 18px;justify-content:center;text-align:center}
+@media(min-width:641px) and (max-width:919px) and (orientation:portrait){
+ /* Three tiles per row, with the final pair centered. */
+ .tiles{grid-template-columns:repeat(6,minmax(0,1fr));max-height:960px}
+ .tile{grid-column:span 2}
+ .tile:nth-last-child(2){grid-column:2 / span 2}
+}
+@media(max-width:740px){
+ .app{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ .welcome{padding:12px}
+ #homePlayers .player{min-width:106px;padding:6px 10px;column-gap:5px;font-size:16px}
+ #homePlayers .av{font-size:32px}
+ .go{width:30px;height:30px}
+ .go svg{width:13px;height:13px}
+ .tileFoot{margin-inline:0}
+ .tiles{gap:14px 10px}
+}
+@media(max-width:640px) and (orientation:portrait){
+ .app{padding-block:max(8px,env(safe-area-inset-top)) calc(var(--nav-height) + var(--safe-bottom) + 14px)}
+ .welcome{justify-content:center;text-align:center;margin:8px 0 12px;gap:6px;padding:8px}
+ .welcome h1{font-size:23px}
+ .welcome p{display:none}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));max-height:1000px;row-gap:12px}
+ .nav button{padding-inline:10px}
+ .tile{padding:6px 6px 8px;border-radius:20px}
+ .tileFoot{margin:5px 2px 0;min-height:36px}
+ .thumb{min-height:76px;border-radius:16px}
+}
+@media(max-width:360px){
+ .go{display:none}
+ .brand{font-size:15px;gap:6px}
+ .logo{width:40px;height:40px}
  .pill .lbl{display:none}
- .brand{font-size:16px}
+ #homePlayers .player{min-width:100px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ :root{--nav-height:56px}
+ .app{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:calc(var(--nav-height) + var(--safe-bottom) + 14px)}
+ .welcome{margin:6px 0 12px;padding:7px 14px}
+ .welcome h1{font-size:23px}
+ .welcome p{font-size:16px}
+ #homePlayers .player{min-width:110px;font-size:16px;padding:4px 10px}
+ #homePlayers .av{font-size:30px}
+ .tiles{gap:12px}
+ .thumb{min-height:60px}
+ .tile{padding:5px;border-radius:18px}
+ .tileFoot{min-height:32px;margin:4px 4px 0}
+ .go{width:30px;height:30px}
+ .nav button{flex-direction:row;gap:8px;min-height:44px;padding-inline:10px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ .app{position:relative}
+ .app .brand,.welcome>div:first-child,.go{display:none}
+ #stickerView .section{margin-right:135px}
+ .app .top{position:absolute;top:max(10px,env(safe-area-inset-top));right:calc(32px + env(safe-area-inset-right));z-index:1}
+ .welcome{margin-top:0;min-height:54px;padding:5px 12px}
+ #homePlayers .player{min-width:0;display:flex;flex-direction:row;gap:6px;min-height:44px}
+ #homePlayers .player small{font-size:13px}
+ .tileFoot{min-height:24px;text-align:center}
+ .tile h3{font-size:15px}
+ .badge{top:3px;left:3px;font-size:12px;padding:2px 5px}
+}
+@media(max-width:640px){
  .choices{gap:10px}
- .screen{padding:12px 12px 40px}
+ .screen{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,var(--safe-bottom))}
  .back{padding:10px 12px;font-size:15px}
  .speaker{width:50px;height:50px;font-size:24px}
  .garden{gap:9px;padding:10px}
  .pond{gap:10px;padding:14px;min-height:220px}
  .playarea .monster{width:180px;height:180px}
 }
+/* On short screens reserve space for prompts and feedback, then size the
+   pieces to the remaining board. Older tablets use a viewport estimate. */
+@media(min-width:500px) and (max-height:720px){
+ .screen.active{display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(6px,var(--safe-bottom)) max(18px,env(safe-area-inset-left))}
+ .gbar,.playarea{width:100%;margin:0 auto}
+ .gbar{gap:12px}
+ .gtitle h1{font-size:clamp(22px,3vw,32px)}
+ .speaker{width:48px;height:48px;font-size:24px}
+ .dots{margin:12px 0 6px}
+ .question{margin:3px auto 5px;font-size:clamp(21px,3.2vw,28px);min-height:0;line-height:1.25}
+ .feedback{font-size:clamp(17px,2.5vw,22px);min-height:1.3em;line-height:1.25;margin-top:6px}
+ .hint{margin:6px 0 0;font-size:clamp(15px,2.1vw,18px);color:#516378}
+ .playarea{flex:1;display:flex;flex-direction:column}
+ #gBoard{flex:1 0 134px;display:flex;flex-direction:column;justify-content:center;align-items:center;--room:calc(var(--page-height) - 176px - var(--safe-bottom))}
+ @supports (height:1cqh){
+   #gBoard{container-type:size;--room:100cqh}
+ }
+ .choices{width:100%;margin:0 auto;gap:clamp(9px,2vw,16px);grid-template-columns:repeat(3,minmax(0,1fr))}
+ .card{font-size:clamp(44px,min(10vw,var(--room) * .44),100px);min-width:0;padding:0}
+ [data-game=animals] .choices{max-width:min(680px,calc((var(--room) - 34px) * 3))}
+ .garden{width:min(100%,620px,calc(var(--room) * 1.5 - 20px));margin:0 auto;padding:8px;gap:8px}
+ .flower{min-width:0;min-height:0;padding:0}
+ /* Keep the picture and all three choices in reach at the same time. */
+ [data-game=shapes] #gBoard,[data-game=monster] #gBoard{
+   display:grid;grid-template-columns:37% 63%;grid-template-rows:minmax(0,1fr) auto;max-width:776px;width:100%;margin:0 auto
+ }
+ .scene,.playarea .monster{grid-area:1/1;margin:0 auto}
+ .scene{height:auto;width:min(90%,calc(var(--room) * 1.2))}
+ .playarea .monster{height:auto;width:min(88%,220px,calc(var(--room) - 36px));aspect-ratio:1}
+ .shapes,.foods{grid-area:1/2;width:95%;max-width:min(480px,calc((var(--room) - 40px) * 3))}
+ .tummy{grid-area:2/1;min-height:32px;margin:0;font-size:clamp(16px,2.5vw,24px)}
+ .foods+.hint{grid-area:2/2;margin:0}
+ .counter{margin:0 0 6px}
+ .counter i{width:34px;height:34px;font-size:18px}
+ .pond{--size:min(104px,18vw,calc((var(--room) - 66px) / 2));width:min(100%,calc(var(--size) * 4 + 52px));min-height:0;margin:0 auto;gap:8px;padding:9px}
+ .bubble{width:min(var(--s),var(--size));height:min(var(--s),var(--size));flex-shrink:0}
+ /* Put the instructions alongside the maze so even the last row is reachable. */
+ [data-game=maze] .playarea{display:grid;grid-template-columns:1fr 54%;grid-template-rows:1fr auto 1fr;align-items:center}
+ [data-game=maze] .dots{align-self:end}
+ [data-game=maze] .feedback{align-self:start}
+ [data-game=maze] #gBoard{grid-column:2;grid-row:1/4;align-self:stretch;--maze-size:min(96%,460px,calc(var(--page-height) - 120px - var(--safe-bottom)))}
+ .maze{width:var(--maze-size);margin:0 auto;padding:6px}
+ .cell{min-width:0;min-height:0;font-size:clamp(19px,6vmin,40px);padding:0}
+ .cell::before{inset:3px;border-radius:10px}
+ .bunny{left:6px;top:6px;width:calc((100% - 12px) / var(--n));font-size:clamp(23px,7vmin,46px)}
+ [data-game=letters] #gBoard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;column-gap:12px}
+ .traceWrap{grid-area:1/1/3/2;margin:0;width:min(var(--room),39vw,420px)}
+ .tracePrize{grid-area:2/2;min-height:0;margin:0}
+ .tracePrize .big{font-size:28px}
+ .abc{grid-area:1/2;gap:5px;margin:auto}
+ .abc button{width:clamp(30px,5vw,44px);height:clamp(30px,calc(var(--room) / 5),44px);font-size:16px;padding:0}
+ .songBtns{gap:5px;margin:0 0 8px}
+ .songBtns .pill{font-size:clamp(13px,1.8vw,16px);padding:8px 10px}
+ .prog{width:80%;height:8px;margin:0 0 6px}
+ .xylo{width:100%;height:auto;flex:1;max-height:340px;min-height:80px;padding:10px;margin:0 0 8px}
+}
+@media(min-width:500px) and (max-height:370px){
+ .thumb{min-height:42px}
+ .tile h3{font-size:13px}
+ .tileFoot{margin:3px 0 0;min-height:20px}
+ .screen.active{padding-block:4px max(4px,var(--safe-bottom))}
+ .dots{margin:5px 0 3px}
+ .question{font-size:21px}
+ .gtitle h1{font-size:20px}
+ .hint,.feedback{font-size:15px}
+ .abc{gap:4px}
+ .abc button{width:32px;height:32px}
+ .tracePrize{font-size:16px}
+ .tracePrize .big{font-size:20px}
+ .songBtns .pill{font-size:12px;padding:7px}
+ [data-game=maze] #gBoard{--maze-size:min(96%,calc(var(--page-height) - 98px - var(--safe-bottom)))}
+}
+@media(max-width:499px) and (max-height:780px){
+ .screen{padding-block:max(6px,env(safe-area-inset-top)) max(8px,var(--safe-bottom))}
+ .dots{margin:8px 0 4px}
+ .question{font-size:20px;margin:6px 0}
+ .choices{margin:10px auto}
+ .playarea .monster{width:154px;height:154px}
+ .traceWrap{width:min(76vw,max(160px,calc(var(--page-height) - 366px - var(--safe-bottom))))}
+ .tracePrize{min-height:34px}
+ .tracePrize .big{font-size:28px}
+ .abc{gap:5px}
+ .abc button{width:32px;height:32px}
+ .songBtns{gap:6px;margin:6px 0}
+ .songBtns .pill{font-size:13px;padding:8px}
+ .xylo{height:38vh;padding:10px}
+ .pond{gap:8px;padding:10px}
+ .bubble{width:min(var(--s),24vw);height:min(var(--s),24vw)}
+ .feedback{font-size:18px;min-height:24px}
+}
 /* Older tablets (before iPadOS 15 / Chrome 88) don't know aspect-ratio: give fixed sizes instead */
 @supports not (aspect-ratio:1/1){
- .thumb{height:clamp(130px,20vw,210px)}
  .card{height:clamp(96px,26vw,190px)}
  .shapes .card,.foods .card{height:clamp(96px,26vw,150px)}
  .flower{height:clamp(90px,26vw,180px)}
  .slot{height:82px}
  .cell,.bunny{height:calc((min(92vw,460px) - 20px) / 5)}
+ @media(min-width:500px) and (max-height:720px){
+   .cell,.bunny{height:calc((min(48vw,460px,var(--page-height) - 120px) - 12px) / 5)}
+   .flower{height:min(180px,calc((var(--room) - 24px) / 2))}
+   .card,.shapes .card,.foods .card{height:min(150px,calc(var(--room) - 40px))}
+ }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -323,16 +475,15 @@ h1,h2,h3{font-weight:700}
 <main class="app" id="home">
   <header class="top">
     <div class="brand"><span class="logo"><span>🌼</span></span><span>Zeyn &amp; Rya's<br>Play Garden</span></div>
-    <div class="tools"><button class="pill" id="soundToggle"></button><button class="pill green" id="grownBtn">🌱<span class="lbl"> Grown-ups</span></button></div>
+    <button class="pill" id="soundToggle"></button>
   </header>
 
   <section id="homeView">
     <section class="welcome">
-      <div><h1 id="hello">Ready to play?</h1><p id="helloSub">Pick a game and have some fun ✨</p></div>
+      <div><h1 id="hello">Ready to play?</h1><p id="helloSub">Choose a game</p></div>
       <div class="players" id="homePlayers"></div>
     </section>
-    <div class="section"><h2>Choose a game</h2><span>Little games, big smiles</span></div>
-    <section class="tiles" id="tiles"></section>
+    <section class="tiles" id="tiles" aria-label="Choose a game"></section>
   </section>
 
   <section id="stickerView" hidden>
@@ -384,7 +535,7 @@ h1,h2,h3{font-weight:700}
     <label class="row"><span>🎈 Voice pitch<br><small class="muted">higher sounds younger</small></span><input type="range" class="range" id="setPitch" min="0.8" max="2" step="0.1"></label>
     <label class="row"><span>🐢 Slower, clearer voice</span><input type="checkbox" class="switch" id="setSlow"></label>
     <div class="row"><span class="muted" id="voiceNote"></span><button class="pill" id="testVoice">▶ Test</button></div>
-    <div class="row"><span>Reset stickers</span><span style="display:flex;gap:6px" id="resetBtns"></span></div>
+    <div class="row"><span>Reset stickers and stars</span><span style="display:flex;gap:6px;flex-wrap:wrap" id="resetBtns"></span></div>
     <p class="tip">Stickers and settings are saved in this browser only. Tip: add this page to your home screen for full-screen play.</p>
   </div>
   <div class="actions"><button class="btn alt" id="closeGrown">Close</button></div>
@@ -433,19 +584,24 @@ function englishVoices(){
     .sort((a,b)=>(CHILD_VOICE.test(b.name)-CHILD_VOICE.test(a.name))||a.name.localeCompare(b.name));
 }
 function pickVoice(){
-  const vs=englishVoices();
+  const vs=englishVoices().filter(v=>navigator.onLine||v.localService);
   voice=vs.find(v=>v.name===settings.voiceName)
     ||vs.find(v=>CHILD_VOICE.test(v.name))
     ||vs.find(v=>/natural|neural|google|samantha|serena|libby|sonia/i.test(v.name))||vs[0]||null;
   if(!$('#grown').hidden)fillVoiceList();
 }
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+if('speechSynthesis' in window){
+  pickVoice();speechSynthesis.onvoiceschanged=pickVoice;
+  window.addEventListener('online',pickVoice);
+  window.addEventListener('offline',pickVoice);
+}
 const spk=$('#gSpeak');
 function say(text){
   if(settings.muted||!settings.voice||!text||!('speechSynthesis' in window))return;
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
+    u.lang=voice?voice.lang:'en';
     if(voice)u.voice=voice;
     u.rate=settings.slow?.8:.95;u.pitch=settings.pitch;
     u.onstart=()=>spk.classList.add('talking');
@@ -523,6 +679,8 @@ function startGame(id){
   hush();hideOverlay('#party');
   $('#gTitle').textContent=g.title+' '+g.icon;
   board.innerHTML='';fb('');$('#gQ').innerHTML='';dots(0,0);
+  $('#home').hidden=$('.nav').hidden=true;
+  $('#game').dataset.game=id;
   $('#game').classList.add('active');$('#game').scrollTop=0;
   document.body.style.overflow='hidden';
   g.start();
@@ -531,24 +689,36 @@ function exitGame(){
   if(!G.id&&!$('#game').classList.contains('active'))return;
   G.token++;G.id=null;G.onKey=null;hush();
   $('#game').classList.remove('active');hideOverlay('#party');
+  $('#home').hidden=$('.nav').hidden=false;
   document.body.style.overflow='';
 }
-function finish(opts={}){
+function roundDone(completed,total,next,delay){
+  G.lock=true;
+  dots(completed,total);
+  if(completed===total)finish(delay);
+  else later(next,delay);
+}
+// Record the win now. Leaving during the feedback should only cancel the party.
+function finish(delay,opts={}){
   const id=G.id;if(!id)return;
   G.lock=true;
-  $('#pAgain').textContent=opts.again||'Play again 🔁';
-  const p=progress[player]||{stickers:[],plays:{}};
+  const p=progress[player];
   p.plays[id]=(p.plays[id]||0)+1;
   const free=STICKERS.map((_,i)=>i).filter(i=>!p.stickers.includes(i));
   const si=free.length?pick(free):pick(STICKERS.map((_,i)=>i));
   if(free.length)p.stickers.push(si);
   saveProgress();
-  const name=player?PLAYERS[player].name:'';
+  const name=PLAYERS[player].name;
+  later(()=>celebrate(name,si,free.length>0,opts),delay);
+}
+function celebrate(name,si,isNew,opts){
+  $('#pAgain').textContent=opts.again||'Play again 🔁';
+  G.onAgain=opts.onAgain;
   $('#pSticker').textContent=STICKERS[si][0];
-  $('#pTitle').textContent=`You did it${name?', '+name:''}!`;
-  $('#pText').textContent=free.length?`New sticker: ${STICKERS[si][1]}! It's in your sticker book.`:`A super ${STICKERS[si][1]} for you!`;
+  $('#pTitle').textContent=`You did it, ${name}!`;
+  $('#pText').textContent=isNew?`New sticker: ${STICKERS[si][1]}! It's in your sticker book.`:`A super ${STICKERS[si][1]} for you!`;
   showOverlay('#party');confetti();sfx.win();
-  later(()=>say(`You did it${name?', '+name:''}! You got a ${STICKERS[si][1]} sticker!`),500);
+  later(()=>{if(!$('#party').hidden)say(`You did it, ${name}! You got a ${STICKERS[si][1]} sticker!`)},500);
 }
 function confetti(){
   const box=$('#confetti'),cols=['#ff5d5d','#ffd23f','#7ed957','#3fc1c9','#8f6bff','#ff6fb5','#ff9a3c'];
@@ -707,10 +877,10 @@ const ART={
     <path d="M89 114h14l-7 7z" fill="#7a4a3a" stroke="#7a4a3a" stroke-width="3" stroke-linejoin="round"/>
     <path d="M96 121v5m0 0q-5 6-10 1m10-1q5 6 10 1" fill="none" stroke="#7a4a3a" stroke-width="2.6" stroke-linecap="round"/></g>
     <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path class="a-wave" d="M160 88q10 16 0 32"/><path class="a-wave w2" d="M176 76q18 28 0 56"/><path class="a-wave w3" d="M192 64q26 40 0 80"/></g>`),
-  garden:svgArt(`<path d="M0 166Q56 148 112 164T224 158V200H0Z" fill="#8fd27a"/><path d="M0 182Q60 170 120 182T224 178V200H0Z" fill="#7cc566"/>
+  garden:svgArt(`<path d="M-300 166H0Q56 148 112 164T224 158H524V200H-300Z" fill="#8fd27a"/><path d="M-300 182H0Q60 170 120 182T224 178H524V200H-300Z" fill="#7cc566"/>
     ${flowerG(58,96,1.1,CHIP.red,6,66)}${flowerG(112,70,1.3,CHIP.purple,8,74,'d1')}${flowerG(168,104,1,CHIP.blue,5,62,'d2')}
     <g transform="translate(184 42)"><g class="a-bob"><g class="a-flap"><ellipse cx="-8" cy="-3" rx="9" ry="12" fill="#ff9ec7"/><ellipse cx="8" cy="-3" rx="9" ry="12" fill="#ff9ec7"/><ellipse cx="-6" cy="8" rx="6" ry="7" fill="#ffc2dc"/><ellipse cx="6" cy="8" rx="6" ry="7" fill="#ffc2dc"/></g><rect x="-2" y="-11" width="4" height="22" rx="2" fill="#293a50"/></g></g>`),
-  shapes:svgArt(`<rect y="168" width="224" height="32" fill="#8fd27a"/>${shadowEl(108,170,60)}
+  shapes:svgArt(`<rect x="-300" y="168" width="824" height="32" fill="#8fd27a"/>${shadowEl(108,170,60)}
     <g class="a-spin"><circle cx="186" cy="40" r="17" fill="#ffd23f"/>${Array.from({length:8},(_,k)=>{const a=k*Math.PI/4;return `<line x1="${(186+24*Math.cos(a)).toFixed(1)}" y1="${(40+24*Math.sin(a)).toFixed(1)}" x2="${(186+32*Math.cos(a)).toFixed(1)}" y2="${(40+32*Math.sin(a)).toFixed(1)}" stroke="#ffc531" stroke-width="5" stroke-linecap="round"/>`}).join('')}</g>
     <rect x="62" y="96" width="92" height="74" rx="6" fill="#4d9bff"/><rect x="62" y="96" width="92" height="12" fill="#3f86e6"/>
     <polygon points="108,40 164,100 52,100" fill="#ef5b5b" stroke="#ef5b5b" stroke-width="8" stroke-linejoin="round"/>
@@ -719,7 +889,7 @@ const ART={
     <g class="a-bob d1">${shapeEl('star',38,52,17,'fill="#9b5de5" stroke="#9b5de5" stroke-width="3"')}</g>`),
   monster:MONSTER,
   bubbles:svgArt(`<defs><radialGradient id="artBub" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#ffffffaa"/><stop offset=".7" stop-color="#8fd6f2" stop-opacity=".55"/><stop offset="1" stop-color="#3fa9d8" stop-opacity=".85"/></radialGradient></defs>
-    <path d="M0 176Q56 166 112 176T224 172V200H0Z" fill="#9fd9ef"/>
+    <path d="M-300 176H0Q56 166 112 176T224 172H524V200H-300Z" fill="#9fd9ef"/>
     ${[[72,108,38,'1',''],[152,70,30,'2','d1'],[160,146,25,'3','d2'],[36,46,11,'',''],[196,112,8,'','d1'],[112,40,7,'','d2']].map(([x,y,r,t,d])=>`<g class="a-bob ${d}"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#artBub)" stroke="#ffffffcc" stroke-width="2.5"/>${t?`<text x="${x}" y="${y+r*.38}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${r*1.05}" fill="#fff" stroke="#3a9bc6" stroke-width="5" paint-order="stroke">${t}</text>`:''}</g>`).join('')}`),
   maze:svgArt(`${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${36+c*52}" y="${22+r*52}" width="46" height="46" rx="11" fill="#f4ffe9" opacity=".9"/>`).join('')).join('')}
     <path class="a-march" d="M59 149V97H163V45" fill="none" stroke="#f2b84b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 12"/>
@@ -800,13 +970,13 @@ const GAMES={
         G.lock=false;const r=rounds[i];dots(i,rounds.length);fb('');
         const opts=shuffle([r,...shuffle(ANIMALS.filter(a=>a!==r)).slice(0,2)]);
         ask(`Who says “${r.s}”?`,`Who says, ${r.s}`);
-        board.innerHTML=`<div class="choices">${opts.map((o,k)=>`<button class="card" data-k="${k}" aria-label="${o.n}">${o.e}</button>`).join('')}</div><p class="hint">Tap 🔊 to hear it again</p>`;
+        board.innerHTML=`<div class="choices">${opts.map((o,k)=>`<button class="card" data-k="${k}" aria-label="${o.n}">${o.e}</button>`).join('')}</div><p class="hint">${spk.disabled?'Tap the matching animal':'Tap 🔊 to hear it again'}</p>`;
         $$('.card',board).forEach(b=>b.onclick=()=>{
           if(G.lock)return;const o=opts[+b.dataset.k];
           if(o===r){
             G.lock=true;b.classList.add('right');$$('.card',board).forEach(x=>x!==b&&x.classList.add('dim'));
             sfx.good();fb(`Yes! The ${r.n} says ${r.s} 🎉`);say(`${pick(PRAISE)} The ${r.n} says ${r.s}`);
-            i++;dots(i,rounds.length);later(()=>i<rounds.length?round():finish(),2400);
+            roundDone(++i,rounds.length,round,2400);
           }else{
             nope(b);fb(`That's the ${o.n}! Try again 💛`,'oops');say(`That's the ${o.n}. The ${o.n} says ${o.s} Try again!`);
           }
@@ -828,7 +998,10 @@ const GAMES={
           if(G.lock||b.classList.contains('found'))return;const f=fl[+b.dataset.j];
           if(f===c){
             b.classList.add('found');found++;tone(392*Math.pow(1.26,found),.22,'triangle',.15);say(NUM[found]);fb(`${found} of ${k} 🌼`);
-            if(found===k){G.lock=true;later(()=>{sfx.good();fb('Beautiful garden! 🎉');say(`${pick(PRAISE)} You found all the ${c} flowers!`);i++;dots(i,cols.length);later(()=>i<cols.length?round():finish(),2300)},600)}
+            if(found===k){
+              later(()=>{sfx.good();fb('Beautiful garden! 🎉');say(`${pick(PRAISE)} You found all the ${c} flowers!`)},600);
+              roundDone(++i,cols.length,round,2900);
+            }
           }else{nope(b);fb(`That one is ${f}. Find ${c}! 💛`,'oops');say(`That one is ${f}. Can you find ${c}?`)}
         });
       };
@@ -846,8 +1019,8 @@ const GAMES={
           if(G.lock)return;const o=b.dataset.s;
           if(o===s.shape){
             G.lock=true;b.classList.add('right');const m=$('.missing',board);m.classList.add('filled');m.style.fill=s.fill;
-            sfx.good();fb(`A ${o}! 🎉`);say(`${pick(PRAISE)} ${s.line}`);i++;dots(i,scenes.length);
-            later(()=>i<scenes.length?round():finish(),2400);
+            sfx.good();fb(`A ${o}! 🎉`);say(`${pick(PRAISE)} ${s.line}`);
+            roundDone(++i,scenes.length,round,2400);
           }else{nope(b);fb(`That's a ${o}. Try another! 💛`,'oops');say(`That's a ${o}. Try another shape!`)}
         });
       };
@@ -878,7 +1051,7 @@ const GAMES={
               later(()=>m.classList.add('happy'),900);
               eaten.push(o.e);$('.tummy',board).textContent='Yum: '+eaten.join(' ');
               fb(`Yum yum! ${o.e} 🎉`);say(`Yum yum! ${pick(PRAISE)} The ${o.n} is ${q==='food'?'tasty':q}!`);
-              i++;dots(i,reqs.length);later(sfx.good,450);later(()=>i<reqs.length?round():finish(),2500);
+              later(sfx.good,450);roundDone(++i,reqs.length,round,2500);
             }else{
               m.classList.remove('yuck');void m.offsetWidth;m.classList.add('yuck');nope(b);
               clearTimeout(m._yuck);m._yuck=setTimeout(()=>m.classList.remove('yuck'),1100);
@@ -905,7 +1078,8 @@ const GAMES={
           b.classList.add('popped');popped++;sfx.pop();slots[popped-1].classList.add('on');slots[popped-1].textContent=popped;say(NUM[popped]);
           if(popped===n){
             G.lock=true;$$('.bubble:not(.popped)',board).forEach(x=>x.classList.add('gone'));
-            later(()=>{sfx.good();fb(`You popped ${n}! 🎉`);say(`${pick(PRAISE)} You popped ${NUM[n]} bubble${n>1?'s':''}!`);i++;dots(i,targets.length);later(()=>i<targets.length?round():finish(),2300)},700);
+            later(()=>{sfx.good();fb(`You popped ${n}! 🎉`);say(`${pick(PRAISE)} You popped ${NUM[n]} bubble${n>1?'s':''}!`)},700);
+            roundDone(++i,targets.length,round,3000);
           }
         });
       };
@@ -934,7 +1108,8 @@ const GAMES={
           visited.add(pr+','+pc);pr=r;pc=c;sfx.hop();bunny.innerHTML='<span>🐰</span>';fb('');
           if(r===gr&&c===gc){
             G.lock=true;update();
-            later(()=>{cells[gr*N+gc].textContent='✨';bunny.classList.add('happy');sfx.good();fb('Bunny found the carrot! 🥕🎉');say(`${pick(PRAISE)} Bunny found the carrot! Crunch crunch!`);lv++;dots(lv,LEVELS.length);later(()=>lv<LEVELS.length?level():finish(),2500)},350);
+            later(()=>{cells[gr*N+gc].textContent='✨';bunny.classList.add('happy');sfx.good();fb('Bunny found the carrot! 🥕🎉');say(`${pick(PRAISE)} Bunny found the carrot! Crunch crunch!`)},350);
+            roundDone(++lv,LEVELS.length,level,2850);
           }else update();
         };
         cells.forEach(x=>x.onclick=()=>moveTo(+x.dataset.r,+x.dataset.c));
@@ -966,7 +1141,11 @@ const GAMES={
         };
         requestAnimationFrame(step);
       };
-      const setInk=()=>{ink[si].style.strokeDashoffset=(len*(1-idx/(samples.length-1))).toFixed(2)};
+      const setInk=()=>{
+        // Round line caps otherwise leave dots at the ends of untouched strokes.
+        ink[si].style.visibility=idx?'visible':'hidden';
+        ink[si].style.strokeDashoffset=(len*(1-idx/(samples.length-1))).toFixed(2);
+      };
       const setStroke=()=>{
         const path=ink[si];len=path.getTotalLength();samples=[];
         for(let d=0;d<len;d+=1.5)samples.push(path.getPointAtLength(d));
@@ -994,10 +1173,11 @@ const GAMES={
         prize.innerHTML=`<span class="big">${emo}</span> ${L} is for ${word}!`;
         say(`${pick(PRAISE)} ${L} is for ${word}!`);
         if(!T.done.includes(L))T.done.push(L);
-        T.count++;T.next=(li+1)%ABC.length;saveProgress();markAbc();
+        T.count++;T.next=(li+1)%ABC.length;markAbc();
         const prizeTime=T.count%STICKER_EVERY===0;
         dots(prizeTime?STICKER_EVERY:T.count%STICKER_EVERY,STICKER_EVERY);
-        later(()=>{if(prizeTime){G.onAgain=()=>load(T.next);finish({again:'Keep tracing ✏️'})}else load(T.next)},2700);
+        if(prizeTime)finish(2700,{again:'Keep tracing ✏️',onAgain:()=>load(T.next)});
+        else{saveProgress();later(()=>load(T.next),2700)}
       };
       const strokeDone=()=>{
         tracing=false;idx=samples.length-1;setInk();
@@ -1041,7 +1221,7 @@ const GAMES={
           e.preventDefault();hit(i,e.clientX,e.clientY);
           if(mode&&!demoing&&!G.lock&&i===SONGS[mode].n[pos]){
             pos++;mark();
-            if(pos===SONGS[mode].n.length){G.lock=true;mode=null;mark();later(()=>{fb('What a lovely song! 🎉');finish()},700)}
+            if(pos===SONGS[mode].n.length){fb('What a lovely song! 🎉');finish(700)}
           }
         };
         b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onpointerdown({preventDefault(){},clientX:undefined})}};
@@ -1071,11 +1251,11 @@ function playerButtons(el,onPick){
 function renderHome(){
   const p=player&&PLAYERS[player];
   $('#hello').textContent=p?`Hi ${p.name}! ${p.av}`:'Who’s playing?';
-  $('#helloSub').textContent=p?'Pick a game and have some fun ✨':'Tap your picture to start!';
+  $('#helloSub').textContent=p?'Choose a game':'Tap your picture to start!';
   playerButtons($('#homePlayers'),k=>{setPlayer(k);sfx.tap();say(`Hi ${PLAYERS[k].name}! Let's play!`);renderHome()});
   $('#tiles').innerHTML=ORDER.map(id=>{
     const g=GAMES[id],n=p?(progress[player].plays[id]||0):0;
-    return `<button class="tile" data-id="${id}" style="--accent:${ACCENT[id]}" aria-label="${g.title}"><div class="thumb" style="background:${g.bg}">${ART[id]}${n?`<b class="badge">⭐ ${n}</b>`:''}</div><div class="tileFoot"><div><h3>${g.title}</h3><p>${g.desc}</p></div><span class="go">${PLAY_ICON}</span></div></button>`;
+    return `<button class="tile" data-id="${id}" style="--accent:${ACCENT[id]}" aria-label="${g.title}" aria-description="${g.desc}"><div class="thumb" style="background:${g.bg}">${ART[id]}${n?`<b class="badge">⭐ ${n}</b>`:''}</div><div class="tileFoot"><h3>${g.title}</h3><span class="go">${PLAY_ICON}</span></div></button>`;
   }).join('');
   $$('#tiles .tile').forEach(t=>t.onclick=()=>{sfx.tap();cameFromApp=true;location.hash='#/play/'+t.dataset.id});
 }
@@ -1116,7 +1296,7 @@ window.addEventListener('hashchange',route);
 $$('.nav [data-go]').forEach(n=>n.onclick=()=>{sfx.tap();location.hash=n.dataset.go==='home'?'#/':'#/stickers'});
 
 $('#gBack').onclick=()=>{sfx.tap();goBack()};
-$('#gSpeak').onclick=()=>{if(settings.muted){settings.muted=false;saveSettings();syncSound()}say(G.prompt)};
+spk.onclick=()=>say(G.prompt);
 $('#pAgain').onclick=()=>{
   sfx.tap();
   if(G.onAgain){const f=G.onAgain;G.onAgain=null;hideOverlay('#party');f()}  // e.g. keep tracing letters
@@ -1134,6 +1314,11 @@ function syncSound(){
   const b=$('#soundToggle');
   b.innerHTML=settings.muted?'🔇<span class="lbl"> Sound off</span>':'🔊<span class="lbl"> Sound on</span>';
   b.classList.toggle('off',settings.muted);b.setAttribute('aria-label',settings.muted?'Sound is off':'Sound is on');
+  const reason=settings.muted?'Sound is off':!settings.voice?'Voice helper is off':!('speechSynthesis' in window)?'Voice unavailable':'';
+  spk.disabled=$('#testVoice').disabled=!!reason;
+  spk.textContent=reason?'🔇':'🔊';
+  spk.setAttribute('aria-label',reason||'Hear it again');
+  $('#testVoice').textContent=reason?'🔇 '+reason:'▶ Test';
 }
 $('#soundToggle').onclick=()=>{settings.muted=!settings.muted;saveSettings();syncSound();if(settings.muted)hush();else{sfx.tap();say('Sound on!')}};
 
@@ -1143,13 +1328,18 @@ function openGrown(){
   $('#setVoice').checked=settings.voice;$('#setSfx').checked=settings.sfx;$('#setSlow').checked=settings.slow;
   $('#setPitch').value=settings.pitch;fillVoiceList();
   $('#resetBtns').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="pill" data-reset="${k}">${p.av} ${p.name}</button>`).join('');
-  $$('[data-reset]').forEach(b=>b.onclick=()=>{const k=b.dataset.reset;if(confirm(`Reset all of ${PLAYERS[k].name}'s stickers and stars?`)){progress[k]={stickers:[],plays:{}};saveProgress();b.textContent='✓ Reset';route()}});
+  $$('[data-reset]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.reset;
+    if(!confirm(`Reset ${PLAYERS[k].name}'s stickers and stars? Letter tracing progress will be kept.`))return;
+    progress[k].stickers=[];progress[k].plays={};
+    saveProgress();b.textContent='✓ Reset';route();
+  });
   showOverlay('#grown');
 }
-$('#grownBtn').onclick=openGrown;$('#navGrown').onclick=openGrown;
+$('#navGrown').onclick=openGrown;
 $('#closeGrown').onclick=()=>hideOverlay('#grown');
 $('#grown').onclick=e=>{if(e.target.id==='grown')hideOverlay('#grown')};
-$('#setVoice').onchange=e=>{settings.voice=e.target.checked;saveSettings();if(!settings.voice)hush()};
+$('#setVoice').onchange=e=>{settings.voice=e.target.checked;saveSettings();syncSound();if(!settings.voice)hush()};
 $('#setSfx').onchange=e=>{settings.sfx=e.target.checked;saveSettings();sfx.tap()};
 $('#setSlow').onchange=e=>{settings.slow=e.target.checked;saveSettings();say('This is how I sound.')};
 function fillVoiceList(){
@@ -1161,7 +1351,7 @@ function fillVoiceList(){
 $('#setVoiceName').onchange=e=>{settings.voiceName=e.target.value;saveSettings();pickVoice();say('Hi! Let’s play together!')};
 $('#setPitch').oninput=e=>{settings.pitch=+e.target.value;saveSettings()};
 $('#setPitch').onchange=()=>say('Hi! Let’s play together!');
-$('#testVoice').onclick=()=>{if(settings.muted){settings.muted=false;saveSettings();syncSound()}say('Hi Zeyn! Hi Rya! Let’s play together!')};
+$('#testVoice').onclick=()=>say('Hi Zeyn! Hi Rya! Let’s play together!');
 let holdT=null;const hb=$('#holdBtn');
 hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.classList.add('holding');holdT=setTimeout(()=>{hb.classList.remove('holding');$('#gate').hidden=true;$('#gset').hidden=false;sfx.good()},2000)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,()=>{clearTimeout(holdT);hb.classList.remove('holding')}));

@@ -1,0 +1,11 @@
+{
+  "name": "play-garden",
+  "private": true,
+  "version": "2.1.0",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

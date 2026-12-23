@@ -1,43 +1,61 @@
-// Offline support for Play Garden.
-// After changing index.html, bump VERSION so tablets pick up the new copy.
-const VERSION = 'play-garden-v2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// Bump VERSION when changing the offline files.
+const PREFIX = 'play-garden-v';
+const VERSION = PREFIX + '2.1';
+const HOME = new URL(self.registration.scope);
+const INDEX = new URL('index.html', HOME).pathname;
+const ASSETS = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']
+  .map(file => new URL(file, HOME).pathname);
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(cache => cache.addAll([INDEX, ...ASSETS])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+// A failed cache write (e.g. low storage) must not block a working network response.
+async function save(key, response) {
+  try {
+    const cache = await caches.open(VERSION);
+    await cache.put(key, response.clone());
+  } catch (_) {}
+}
+
+async function loadPage(request) {
+  const response = await fetch(request).catch(() => Response.error());
+  // Both the home URL and index.html share one last good offline copy.
+  if (response.status === 200 && !response.redirected && /^text\/html\b/i.test(response.headers.get('Content-Type'))) {
+    await save(INDEX, response);
+    return response;
+  }
+  return (await caches.match(INDEX, {cacheName: VERSION})) || response;
+}
+
+async function loadAsset(request) {
+  const hit = await caches.match(request, {cacheName: VERSION});
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok || response.type === 'opaque') await save(request, response);
+  return response;
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // The page itself: use the network when online (so updates arrive), fall back to the saved copy offline.
+  const sameSite = url.origin === HOME.origin;
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html'))
-    );
+    if (sameSite && (url.pathname === HOME.pathname || url.pathname === INDEX)) {
+      e.respondWith(loadPage(req));
+    }
     return;
   }
 
-  // App files and the Google font: saved copy first, then the network (and save it for next time).
-  const sameSite = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (!sameSite && !isFont) return;
-  e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-      return res;
-    }))
-  );
+  if ((sameSite && ASSETS.includes(url.pathname)) || isFont) e.respondWith(loadAsset(req));
 });
