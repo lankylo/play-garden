@@ -7,11 +7,12 @@ const { join } = require('node:path');
 const playwright = require('playwright');
 
 const engine = process.env.BROWSER || 'chromium';
-const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png' };
+const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json',
+  png: 'image/png', css: 'text/css', svg: 'image/svg+xml' };
 let browser, url, pageStatus = 200;
 const server = createServer((req, res) => {
   const file = req.url.slice('/play-garden/'.length) || 'index.html';
-  if (!/^(index\.html|sw\.js|manifest\.webmanifest|[\w-]+\.png)$/.test(file)) {
+  if (!/^(index\.html|sw\.js|manifest\.webmanifest|garden\.(js|css|svg)|[\w-]+\.png)$/.test(file)) {
     return res.writeHead(404).end();
   }
   if (pageStatus === 'disconnected') return req.socket.destroy();
@@ -92,6 +93,13 @@ const profile = { stickers: [2], plays: { maze: 1 }, trace: { count: 8, next: 9,
 
 test('the ninth trace survives leaving before the celebration and only awards once', async t => {
   const page = await open(t, { rya: profile });
+  await page.locator('[data-go=garden]').tap();
+  await page.locator('#gardenView').waitFor();
+  // A starter seed plus one for the maze completed before upgrading.
+  assert.match(await page.locator('#seedBag').textContent(), /2 seeds/);
+  await page.locator('[data-plot="0"]').tap();
+  assert.match(await page.locator('#seedBag').textContent(), /1 seed$/);
+  await page.locator('[data-go=home]').tap();
   await page.locator('[data-id=letters]').tap();
   const points = await page.locator('.ink').evaluate(path =>
     Array.from({ length: 15 }, (_, i) => {
@@ -111,10 +119,101 @@ test('the ninth trace survives leaving before the celebration and only awards on
   assert.equal(rya.trace.next, 10);
   assert.equal(rya.stickers.length, 2);
   assert.equal(rya.plays.letters, 1);
+  assert.equal(rya.garden.seeds, 2);
+  assert.deepEqual(rya.garden.beds[0], { kind: 0, bloom: true });
+  await page.locator('[data-go=garden]').tap();
+  await page.locator('.friend.butterfly').waitFor();
+  assert.equal(await page.locator('.friend.bee').count(), 0);
 });
 
-test('mute persists and a reward reset keeps tracing and the other player intact', async t => {
-  const page = await open(t, { rya: profile, zeyn: profile });
+test('garden milestones, repeat wins and a full album keep working after the upgrade', async t => {
+  const page = await open(t, { rya: {
+    stickers: Array.from({length: 30}, (_, i) => i), plays: { animals: 15, music: 15 }
+  } });
+  await page.locator('[data-go=garden]').tap();
+  for (const first of [0, 3]) {
+    for (let i = first; i < first + 3; i++) await page.locator('[data-plot="' + i + '"]').tap();
+    await page.locator('[data-go=home]').tap();
+    await page.locator('[data-id=garden]').tap();
+    await page.locator('#game').waitFor();
+    // Enter the shared win path from Color Garden, which has its own route.
+    await page.evaluate(() => finish(0));
+    await page.locator('#pGarden').tap();
+    await page.locator('.friend.bee').waitFor();
+    assert.equal(await page.locator('.friend.bird').count(), first === 3 ? 1 : 0);
+  }
+  await page.locator('[data-plot="0"]').tap();
+  const { rya } = await readProgress(page);
+  assert.equal(rya.stickers.length, 30);
+  assert.equal(rya.plays.garden, 2);
+  assert.equal(rya.garden.seeds, 31 - 6 + 2 - 1);
+  assert.equal(rya.garden.beds[0].kind, 1);
+  assert.ok(rya.garden.beds.every(b => b.bloom));
+  for (const friend of ['munchPal','bunnyPal','bird']) {
+    await page.locator('.friend.' + friend).tap();
+    assert.match(await page.locator('#gardenHint').textContent(), /Munch|Bunny|Tweet/);
+  }
+});
+
+test('children can decorate, move and put back their own stickers by tapping', async t => {
+  const page = await open(t, { rya: profile });
+  await page.locator('[data-go=garden]').tap();
+  await page.locator('#decorate').tap();
+  await page.locator('#stickerTray [data-sticker="2"]').tap();
+  await page.locator('#placeSticker').tap({ position: { x: 72, y: 80 } });
+  await page.reload();
+  await page.locator('.decal').waitFor();
+  await page.locator('#gardenPlayers [data-k=zeyn]').tap();
+  assert.equal(await page.locator('.decal').count(), 0);
+  await page.locator('[data-plot="1"]').tap();
+  await page.locator('[data-plot="2"]').tap();
+  await page.locator('#decorate').tap();
+  assert.equal(await page.locator('#stickerTray button').count(), 0);
+  await page.locator('#gardenPlayers [data-k=rya]').tap();
+  assert.equal(await page.locator('#placeSticker').isHidden(), true);
+  await page.locator('#decorate').tap();
+  await page.locator('.decal').tap();
+  await page.locator('#placeSticker').tap({ position: { x: 800, y: 200 } });
+  const { rya, zeyn } = await readProgress(page);
+  assert.ok(rya.garden.decorations[2][0] > 70);
+  assert.equal(rya.garden.seeds, 2);
+  assert.equal(zeyn.garden.seeds, 0);
+  assert.equal(zeyn.garden.beds.filter(Boolean).length, 1);
+  assert.deepEqual(zeyn.garden.decorations, {});
+  await page.locator('.decal').tap();
+  await page.locator('#putBack').tap();
+  assert.equal(await page.locator('.decal').count(), 0);
+  assert.deepEqual((await readProgress(page)).rya.stickers, [2]);
+});
+
+test('the garden controls fit above navigation when decorating in either orientation', async t => {
+  const page = await open(t, { rya: profile });
+  await page.locator('[data-go=garden]').tap();
+  await page.locator('#decorate').tap();
+  await page.locator('#stickerTray button').tap();
+  await page.locator('#placeSticker').tap({ position: { x: 14, y: 14 } });
+  await page.locator('.decal').tap();
+  for (const [width, height] of [[1024,768],[768,1024],[390,844],[844,390],[320,568],[568,320]]) {
+    await page.setViewportSize({ width, height });
+    // WebKit updates the dynamic viewport height and fixed bar on separate frames.
+    await page.waitForFunction(([w,h]) => {
+      const rect = e => e.getBoundingClientRect();
+      const nav = rect(document.querySelector('.nav'));
+      const meadow = rect(document.querySelector('#meadow'));
+      if (innerWidth !== w || innerHeight !== h || Math.abs(nav.bottom - h) > 1) return false;
+      return [...document.querySelectorAll('#gardenTools, #stickerTray, #putBack, #decorate, .decal')]
+        .every(el => {
+          const r = rect(el);
+          return r.width && r.left >= 0 && r.right <= w + 1 && r.bottom <= nav.top + 1 &&
+            (!el.matches('.decal') || (r.left >= meadow.left && r.top >= meadow.top));
+        });
+    }, [width, height]);
+  }
+});
+
+test('mute persists and a reward reset keeps plants, seeds, tracing and the other player intact', async t => {
+  const garden = { beds: [{kind: 0, bloom: true}, ...Array(5).fill(null)], seeds: 1, decorations: {2: [33, 20]} };
+  const page = await open(t, { rya: { ...profile, garden }, zeyn: profile });
   await page.locator('#soundToggle').tap();
   await page.locator('[data-id=animals]').tap();
   assert.equal(await page.locator('#gSpeak').isDisabled(), true);
@@ -131,8 +230,29 @@ test('mute persists and a reward reset keeps tracing and the other player intact
   await page.reload();
   assert.equal(await page.locator('#soundToggle').getAttribute('aria-label'), 'Sound is off');
   const data = await readProgress(page);
-  assert.deepEqual(data.rya, { stickers: [], plays: {}, trace: profile.trace });
+  assert.deepEqual(data.rya, {
+    stickers: [], plays: {}, trace: profile.trace, garden: { ...garden, decorations: {} }
+  });
   assert.deepEqual(data.zeyn, profile);
+});
+
+test('an interrupted upgrade leaves games playable and credits the garden on recovery', async t => {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  t.after(() => page.close());
+  page.setDefaultTimeout(6000);
+  await page.route('**/garden.js', route => route.abort());
+  await page.goto(url + '#/garden');
+  assert.equal(await page.locator('[data-go=garden]').isHidden(), true);
+  await page.locator('[data-id=animals]').click();
+  await page.locator('#whoBtns [data-k=zeyn]').click();
+  await page.locator('#game').waitFor();
+  await page.evaluate(() => finish(0));
+  await page.locator('#pHome').click();
+  await page.locator('#game').waitFor({ state: 'hidden' });
+  await page.unroute('**/garden.js');
+  await page.reload();
+  await page.locator('#gardenView').waitFor();
+  assert.match(await page.locator('#seedBag').textContent(), /2 seeds/);
 });
 
 test('a failed navigation cannot replace the offline game', async t => {
@@ -150,6 +270,17 @@ test('a failed navigation cannot replace the offline game', async t => {
     assert.equal(await page.locator('.tile').count(), 8);
     await page.locator('[data-id=monster]').tap();
     assert.equal(await page.locator('.foods .card').count(), 3);
+    await page.locator('#gBack').tap();
+    await page.locator('[data-go=garden]').tap();
+    await page.locator('[data-plot="0"]').tap();
+    await page.evaluate(async () => {
+      const scene = new Image();
+      scene.src = 'garden.svg';
+      await scene.decode();
+    });
+    assert.equal((await readProgress(page)).rya.garden.seeds, 0);
+    await page.reload();
+    await page.locator('[aria-label="pink sprout, spot 1"]').waitFor();
   } finally {
     pageStatus = 200;
   }

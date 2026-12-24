@@ -469,12 +469,15 @@ h1,h2,h3{font-weight:700}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="garden.css">
 </head>
 <body>
 
 <main class="app" id="home">
   <header class="top">
     <div class="brand"><span class="logo"><span>🌼</span></span><span>Zeyn &amp; Rya's<br>Play Garden</span></div>
+    <h1 id="gardenTitle"></h1>
+    <div class="players small" id="gardenPlayers"></div>
     <button class="pill" id="soundToggle"></button>
   </header>
 
@@ -491,10 +494,27 @@ h1,h2,h3{font-weight:700}
     <div class="players small" id="sbPlayers" style="justify-content:flex-start"></div>
     <div class="book" id="book"></div>
   </section>
+
+  <section id="gardenView" aria-labelledby="gardenTitle" hidden>
+    <div id="meadow">
+      <div id="friends"></div>
+      <div id="plots"></div>
+      <div id="decorations"></div>
+      <button id="placeSticker" aria-label="Place sticker in the garden" hidden></button>
+    </div>
+    <div id="gardenTools">
+      <div id="seedBag"></div>
+      <div id="gardenHint" role="status"></div>
+      <button class="pill" id="putBack" hidden>↩ Put back</button>
+      <button class="btn" id="decorate">🎨 Decorate</button>
+      <div id="stickerTray" role="group" aria-label="Garden stickers" hidden></div>
+    </div>
+  </section>
 </main>
 
 <nav class="nav">
   <button data-go="home" class="current"><b>🏠</b>Home</button>
+  <button data-go="garden"><b>🌷</b>My garden</button>
   <button data-go="stickers"><b>📒</b>Stickers</button>
   <button id="navGrown"><b>🌱</b>Grown-ups</button>
 </nav>
@@ -513,6 +533,7 @@ h1,h2,h3{font-weight:700}
   <div class="bigSticker" id="pSticker">🌟</div>
   <h2 id="pTitle">You did it!</h2>
   <p id="pText"></p>
+  <button class="btn" id="pGarden"></button>
   <div class="actions"><button class="btn" id="pAgain">Play again 🔁</button><button class="btn alt" id="pHome">More games 🏠</button></div>
 </div></div>
 
@@ -536,7 +557,7 @@ h1,h2,h3{font-weight:700}
     <label class="row"><span>🐢 Slower, clearer voice</span><input type="checkbox" class="switch" id="setSlow"></label>
     <div class="row"><span class="muted" id="voiceNote"></span><button class="pill" id="testVoice">▶ Test</button></div>
     <div class="row"><span>Reset stickers and stars</span><span style="display:flex;gap:6px;flex-wrap:wrap" id="resetBtns"></span></div>
-    <p class="tip">Stickers and settings are saved in this browser only. Tip: add this page to your home screen for full-screen play.</p>
+    <p class="tip">Gardens, stickers and settings are saved in this browser only. Add this page to your home screen for full-screen play.</p>
   </div>
   <div class="actions"><button class="btn alt" id="closeGrown">Close</button></div>
 </div></div>
@@ -569,6 +590,38 @@ for(const k in PLAYERS)progress[k]=Object.assign({stickers:[],plays:{}},progress
 const saveProgress=()=>store.set('progress',progress);
 let player=store.get('player',null);if(!PLAYERS[player])player=null;
 function setPlayer(k){player=k;store.set('player',k)}
+
+// Keep rewards in the app shell. A v2.1 offline installation may receive
+// the new HTML before the garden artwork and controls finish downloading.
+const GARDEN_VISITORS = [
+  { at:1, name:'butterfly', icon:'🦋', greeting:'Flutter, flutter! I love your flowers!' },
+  { at:3, name:'bee', icon:'🐝', greeting:'Buzz, buzz! Thank you for the nectar!' },
+  { at:6, name:'bird', icon:'🐦', greeting:'Tweet, tweet! What a beautiful garden!' }
+];
+
+function gardenFor(profile) {
+  if (!profile.garden) {
+    // Count old wins once, before adding this game's star. No old save needs rewriting.
+    const wins = Object.values(profile.plays).reduce((n, count) => n + count, 0);
+    profile.garden = { seeds: 1 + wins, beds: Array(6).fill(null), decorations: {} };
+  }
+  return profile.garden;
+}
+
+function bloomCount(g) {
+  return g.beds.filter(b => b && b.bloom).length;
+}
+
+function rewardGarden(profile) {
+  const g = gardenFor(profile);
+  const before = bloomCount(g);
+  g.seeds++;
+  for (const plant of g.beds) if (plant) plant.bloom = true;
+  const after = bloomCount(g);
+  const guest = GARDEN_VISITORS.find(v => before < v.at && after >= v.at);
+  if (guest) return guest.icon + ' New visitor!';
+  return after > before ? '🌸 Flowers bloomed!' : '🌱';
+}
 
 const STICKERS=[['🦄','unicorn'],['🐞','ladybug'],['🦋','butterfly'],['🐢','turtle'],['🐙','octopus'],['🦖','dinosaur'],['🌈','rainbow'],['🍉','watermelon'],['🚂','train'],['🎈','balloon'],['🐳','whale'],['🦒','giraffe'],['🍦','ice cream'],['🌟','star'],['🚁','helicopter'],['🐝','bee'],['🦜','parrot'],['🍓','strawberry'],['🐠','fish'],['🦔','hedgehog'],['🐧','penguin'],['🌻','sunflower'],['🪁','kite'],['🚀','rocket'],['🎨','paint'],['🧁','cupcake'],['🐨','koala'],['🦩','flamingo'],['🍭','lollipop'],['🐘','elephant']];
 
@@ -703,22 +756,25 @@ function finish(delay,opts={}){
   const id=G.id;if(!id)return;
   G.lock=true;
   const p=progress[player];
+  const gardenNews=rewardGarden(p);
   p.plays[id]=(p.plays[id]||0)+1;
   const free=STICKERS.map((_,i)=>i).filter(i=>!p.stickers.includes(i));
   const si=free.length?pick(free):pick(STICKERS.map((_,i)=>i));
   if(free.length)p.stickers.push(si);
   saveProgress();
   const name=PLAYERS[player].name;
-  later(()=>celebrate(name,si,free.length>0,opts),delay);
+  later(()=>celebrate(name,si,free.length>0,opts,gardenNews),delay);
 }
-function celebrate(name,si,isNew,opts){
+function celebrate(name,si,isNew,opts,gardenNews){
   $('#pAgain').textContent=opts.again||'Play again 🔁';
   G.onAgain=opts.onAgain;
   $('#pSticker').textContent=STICKERS[si][0];
   $('#pTitle').textContent=`You did it, ${name}!`;
-  $('#pText').textContent=isNew?`New sticker: ${STICKERS[si][1]}! It's in your sticker book.`:`A super ${STICKERS[si][1]} for you!`;
+  const prize=isNew?`A new ${STICKERS[si][1]} sticker and a seed!`:'You earned a seed! Your sticker book is full!';
+  $('#pText').textContent=prize;
+  $('#pGarden').textContent=gardenNews+' Visit garden';
   showOverlay('#party');confetti();sfx.win();
-  later(()=>{if(!$('#party').hidden)say(`You did it, ${name}! You got a ${STICKERS[si][1]} sticker!`)},500);
+  later(()=>{if(!$('#party').hidden)say(`You did it, ${name}! ${prize}`)},500);
 }
 function confetti(){
   const box=$('#confetti'),cols=['#ff5d5d','#ffd23f','#7ed957','#3fc1c9','#8f6bff','#ff6fb5','#ff9a3c'];
@@ -1245,7 +1301,7 @@ const ORDER=['animals','garden','shapes','monster','bubbles','maze','letters','m
    Home, sticker book & navigation
    ========================================================= */
 function playerButtons(el,onPick){
-  el.innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="player${k===player?' on':''}" data-k="${k}"><span class="av">${p.av}</span>${p.name}<small>⭐ ${progress[k].stickers.length}</small></button>`).join('');
+  el.innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="player${k===player?' on':''}" data-k="${k}" aria-pressed="${k===player}"><span class="av">${p.av}</span>${p.name}<small>⭐ ${progress[k].stickers.length}</small></button>`).join('');
   $$('.player',el).forEach(b=>b.onclick=()=>onPick(b.dataset.k));
 }
 function renderHome(){
@@ -1284,16 +1340,24 @@ $('#who').onclick=e=>{if(e.target.id==='who'){hideOverlay('#who');whoCb=null;goB
 
 function route(){
   const [a,b]=location.hash.replace(/^#\/?/,'').split('/');
+  gardenUI?.leave();
   if(a==='play'&&GAMES[b]){if(G.id!==b)openGame(b);return}
   exitGame();hideOverlay('#who');
-  const v=a==='stickers'?'stickers':'home';
-  $('#homeView').hidden=v!=='home';$('#stickerView').hidden=v!=='stickers';
-  $$('.nav [data-go]').forEach(n=>n.classList.toggle('current',n.dataset.go===v));
-  v==='stickers'?renderStickers():renderHome();
+  const v=a==='stickers'||(a==='garden'&&gardenUI)?a:'home';
+  if(v==='garden'&&!player){askWho(route);return}
+  $('#home').classList.toggle('tending',v==='garden');
+  $('#homeView').hidden=v!=='home';$('#stickerView').hidden=v!=='stickers';$('#gardenView').hidden=v!=='garden';
+  $$('.nav [data-go]').forEach(n=>{
+    n.classList.toggle('current',n.dataset.go===v);
+    if(n.dataset.go===v)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');
+  });
+  if(v==='garden')gardenUI.open();
+  else if(v==='stickers')renderStickers();
+  else renderHome();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-$$('.nav [data-go]').forEach(n=>n.onclick=()=>{sfx.tap();location.hash=n.dataset.go==='home'?'#/':'#/stickers'});
+$$('.nav [data-go]').forEach(n=>n.onclick=()=>{sfx.tap();location.hash=n.dataset.go==='home'?'#/':'#/'+n.dataset.go});
 
 $('#gBack').onclick=()=>{sfx.tap();goBack()};
 spk.onclick=()=>say(G.prompt);
@@ -1303,6 +1367,11 @@ $('#pAgain').onclick=()=>{
   else startGame(G.id);
 };
 $('#pHome').onclick=()=>{sfx.tap();goBack()};
+$('#pGarden').onclick=()=>{
+  sfx.tap();cameFromApp=false;
+  history.replaceState(null,'','#/garden');
+  route();
+};
 document.addEventListener('keydown',e=>{
   if(!G.id)return;
   if(e.key==='Escape'){goBack();return}
@@ -1330,7 +1399,8 @@ function openGrown(){
   $('#resetBtns').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="pill" data-reset="${k}">${p.av} ${p.name}</button>`).join('');
   $$('[data-reset]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.reset;
-    if(!confirm(`Reset ${PLAYERS[k].name}'s stickers and stars? Letter tracing progress will be kept.`))return;
+    if(!confirm(`Reset ${PLAYERS[k].name}'s stickers and stars? This removes placed stickers too. Flowers, seeds and letter tracing progress will be kept.`))return;
+    gardenFor(progress[k]).decorations={};
     progress[k].stickers=[];progress[k].plays={};
     saveProgress();b.textContent='✓ Reset';route();
   });
@@ -1356,7 +1426,15 @@ let holdT=null;const hb=$('#holdBtn');
 hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.classList.add('holding');holdT=setTimeout(()=>{hb.classList.remove('holding');$('#gate').hidden=true;$('#gset').hidden=false;sfx.good()},2000)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>hb.addEventListener(ev,()=>{clearTimeout(holdT);hb.classList.remove('holding')}));
 
+</script>
+<script src="garden.js"></script>
+<script>
 /* Go! */
+const gardenUI=typeof MyGarden!=='undefined' && $('link[href="garden.css"]').sheet ? MyGarden : null;
+if(!gardenUI){
+  $('[data-go=garden]').hidden=$('#pGarden').hidden=true;
+  $('#gardenTitle').hidden=$('#gardenPlayers').hidden=true;
+}
 syncSound();
 route();
 // Works offline once installed (needs https or localhost)

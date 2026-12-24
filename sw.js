@@ -1,9 +1,10 @@
 // Bump VERSION when changing the offline files.
 const PREFIX = 'play-garden-v';
-const VERSION = PREFIX + '2.1';
+const VERSION = PREFIX + '2.3';
 const HOME = new URL(self.registration.scope);
 const INDEX = new URL('index.html', HOME).pathname;
-const ASSETS = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']
+const ASSETS = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'garden.js', 'garden.css', 'garden.svg']
   .map(file => new URL(file, HOME).pathname);
 
 self.addEventListener('install', e => {
