@@ -89,7 +89,8 @@ const MyGarden = (() => {
     $('#plots').innerHTML = g.beds.map((plant, index) => {
       const what = plant ? colors[plant.kind][0] + (plant.bloom ? ' flower' : ' sprout') : 'empty patch';
       const action = !plant && g.seeds ? 'Plant a seed' : full && g.seeds ? 'Change flower color' : what;
-      return `<button class="plot" data-plot="${index}" aria-label="${action}, spot ${index+1}">${plantArt(plant,g.seeds)}</button>`;
+      const picture = plant?.bloom ? ` data-bloom="${colors[plant.kind][0]}"` : '';
+      return `<button class="plot"${picture} data-plot="${index}" aria-label="${action}, spot ${index+1}">${plantArt(plant,g.seeds)}</button>`;
     }).join('');
   }
 

@@ -8,18 +8,18 @@ const playwright = require('playwright');
 
 const engine = process.env.BROWSER || 'chromium';
 const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'application/manifest+json',
-  png: 'image/png', css: 'text/css', svg: 'image/svg+xml' };
+  png: 'image/png', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2' };
 let browser, url, pageStatus = 200;
 const server = createServer((req, res) => {
-  const file = req.url.slice('/play-garden/'.length) || 'index.html';
-  if (!/^(index\.html|sw\.js|manifest\.webmanifest|garden\.(js|css|svg)|activities\.(js|css)|[\w-]+\.png)$/.test(file)) {
+  const file = req.url.split('?')[0].slice('/play-garden/'.length) || 'index.html';
+  if (!/^(index\.html|sw\.js|manifest\.webmanifest|garden\.(js|css|svg)|activities\.(js|css)|storybook\.css|art\/\w+\.(webp|woff2)|[\w-]+\.png)$/.test(file)) {
     return res.writeHead(404).end();
   }
   if (pageStatus === 'disconnected') return req.socket.destroy();
   if (file === 'index.html' && pageStatus !== 200) return res.writeHead(pageStatus).end('Unavailable');
   res.setHeader('Content-Type', types[file.split('.')[1]] + '; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
-  // Exercise fallback typography without requiring internet access.
+  // All styles and fonts must work locally.
   res.setHeader('Content-Security-Policy', "style-src 'self' 'unsafe-inline'");
   res.end(readFileSync(join(__dirname, '..', file)));
 });
@@ -58,9 +58,12 @@ test('games keep the prompt, choices and feedback on screen after rotation', asy
       const errors = [];
       exitGame();
       const top = document.querySelector('.nav').getBoundingClientRect().top;
-      if (innerWidth >= 768 || innerHeight >= 840) {
-        if (document.querySelectorAll('.tile').length !== 12 ||
-            document.querySelector('.tile:last-child').getBoundingClientRect().bottom > top) errors.push('home');
+      if (document.querySelectorAll('.tile').length !== 12 ||
+          document.querySelector('.tile:last-child').getBoundingClientRect().bottom > top) errors.push('home');
+      for (const el of document.querySelectorAll('.tile h3, .nav button, .top button, .brand')) {
+        const r = el.getBoundingClientRect();
+        if (r.width && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 ||
+            (el.matches('.tile h3, .nav button') && el.scrollWidth > el.clientWidth + 1))) errors.push(el.textContent.trim());
       }
       for (const id of ORDER) {
         startGame(id);
@@ -461,7 +464,10 @@ test('each child can finish their own name without changing alphabet progress', 
       await trace(letter);
       await page.clock.fastForward(1500);
     }
-    await page.locator('#gBack').tap();
+    // Leave through the celebration instead of racing its delayed appearance.
+    await page.clock.fastForward(1000);
+    assert.equal(await page.locator('#pTitle').textContent(), 'You did it, ' + name + '!');
+    await page.locator('#pHome').tap();
     await page.locator('#homePlayers [data-k=rya]').tap();
   }
   const {rya,zeyn}=await readProgress(page);
@@ -480,7 +486,7 @@ test('an interrupted upgrade leaves games playable and credits the garden on rec
   const page = await browser.newPage({ serviceWorkers: 'block' });
   t.after(() => page.close());
   page.setDefaultTimeout(6000);
-  await page.route('**/garden.js', route => route.abort());
+  await page.route('**/garden.js*', route => route.abort());
   await page.goto(url + '#/garden');
   assert.equal(await page.locator('[data-go=garden]').isHidden(), true);
   await page.locator('[data-id=animals]').click();
@@ -489,7 +495,7 @@ test('an interrupted upgrade leaves games playable and credits the garden on rec
   await page.evaluate(() => finish(0));
   await page.locator('#pHome').click();
   await page.locator('#game').waitFor({ state: 'hidden' });
-  await page.unroute('**/garden.js');
+  await page.unroute('**/garden.js*');
   await page.reload();
   await page.locator('#gardenView').waitFor();
   assert.match(await page.locator('#seedBag').textContent(), /2 seeds/);
@@ -518,9 +524,14 @@ test('a failed navigation cannot replace the offline game', async t => {
     await page.locator('[data-go=garden]').tap();
     await page.locator('[data-plot="0"]').tap();
     await page.evaluate(async () => {
-      const scene = new Image();
-      scene.src = 'garden.svg';
-      await scene.decode();
+      await document.fonts.ready;
+      if (!document.documentElement.classList.contains('hasPals')) throw Error('Characters unavailable offline');
+      if (![...document.fonts].some(f => f.family === 'Fredoka' && f.status === 'loaded')) throw Error('Font unavailable offline');
+      for (const name of ['field', 'pals', 'blooms', 'icons', 'cover1', 'cover2', 'cover3']) {
+        const image = new Image();
+        image.src = 'art/' + name + '.webp';
+        await image.decode();
+      }
     });
     assert.equal((await readProgress(page)).rya.garden.seeds, 0);
     await page.reload();
