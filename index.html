@@ -533,6 +533,7 @@ h1,h2,h3{font-weight:700}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="activities.css">
 </head>
 <body>
 
@@ -1035,6 +1036,13 @@ const LETTERS={
   Z:['M22 10H78L22 90H78']
 };
 const ABC=Object.keys(LETTERS);
+// Lowercase letters used in Zeyn and Rya. Leave space below the line for y.
+const NAME_STROKES={
+  e:['M27 49H73C73 16 27 17 27 49C27 77 54 82 71 66'],
+  y:['M26 26L50 71','M73 26L39 92'],
+  n:['M29 26V72','M29 48C31 21 71 16 71 45V72'],
+  a:['M71 39C62 18 28 21 28 49C28 77 61 80 71 59','M71 26V72']
+};
 const LETTER_WORD={A:['🍎','apple'],B:['🐻','bear'],C:['🐱','cat'],D:['🐶','dog'],E:['🐘','elephant'],F:['🐟','fish'],G:['🦒','giraffe'],H:['🏠','house'],I:['🍦','ice cream'],J:['🧃','juice'],K:['🪁','kite'],L:['🦁','lion'],M:['🌙','moon'],N:['👃','nose'],O:['🐙','octopus'],P:['🐷','pig'],Q:['👑','queen'],R:['🌈','rainbow'],S:['☀️','sun'],T:['🌳','tree'],U:['☂️','umbrella'],V:['🎻','violin'],W:['🐳','whale'],X:['🎶','xylophone'],Y:['🪀','yo-yo'],Z:['🦓','zebra']};
 const STICKER_EVERY=9;
 const LCOL=['#ef5b5b','#f28a2e','#d9a400','#4cb05a','#2fb3bd','#4d8dff','#8f6bff','#e8559c'];
@@ -1352,13 +1360,25 @@ const GAMES={
 
   letters:{title:'Letter Trace',icon:'✏️',desc:'Trace letters with your finger',bg:'linear-gradient(135deg,#fde3ef,#f6bcd6)',
     start(){
-      const P=progress[player];P.trace=Object.assign({done:[],next:0,count:0},P.trace);const T=P.trace,tok=G.token;
-      let li=T.next%ABC.length,si=0,ink=[],samples=[],idx=0,len=0,tracing=false,hintId=0,lastTick=0,tolerance;
-      board.innerHTML=`<div class="traceWrap"><svg class="traceSvg" viewBox="0 0 100 100" role="img" aria-label="letter to trace"></svg></div><div class="tracePrize"></div><div class="abc">${ABC.map((L,i)=>`<button data-i="${i}" aria-label="letter ${L}">${L}</button>`).join('')}</div>`;
+      const P=progress[player],tok=G.token,name=G.id==='name'?PLAYERS[player].name:null;
+      const sequence=name?[...name]:ABC;
+      if(!name)P.trace=Object.assign({done:[],next:0,count:0},P.trace);
+      const T=name?(P.nameTrace??={next:0,count:0}):P.trace;
+      let li=T.next%sequence.length,si=0,ink=[],samples=[],idx=0,len=0,tracing=false,hintId=0,lastTick=0,tolerance;
+      const strip=name
+        ? `<div class="nameStrip" aria-label="${name}">${sequence.map(L=>`<span>${L}</span>`).join('')}</div>`
+        : `<div class="abc">${ABC.map((L,i)=>`<button data-i="${i}" aria-label="letter ${L}">${L}</button>`).join('')}</div>`;
+      board.innerHTML=`<div class="traceWrap"><svg class="traceSvg" viewBox="0 0 100 100" role="img"></svg></div><div class="tracePrize"></div>${strip}`;
       const svg=$('.traceSvg',board),prize=$('.tracePrize',board),abcBtns=$$('.abc button',board);
       const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
       const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
-      const showDots=()=>dots(T.count%STICKER_EVERY,STICKER_EVERY);
+      const showName=completed=>{
+        $$('.nameStrip span',board).forEach((el,i)=>{
+          el.classList.toggle('done',i<completed);
+          el.classList.toggle('on',i===completed);
+        });
+        dots(completed,sequence.length);
+      };
       const markAbc=()=>abcBtns.forEach((b,i)=>{b.classList.toggle('done',T.done.includes(ABC[i]));b.classList.toggle('on',i===li)});
       // a yellow dot glides along the line to show which way to go
       const stopHint=()=>{hintId++;const h=$('.hintDot',svg);if(h)h.setAttribute('opacity',0)};
@@ -1389,19 +1409,38 @@ const GAMES={
       };
       const load=i=>{
         G.lock=false;li=i;si=0;tracing=false;prize.innerHTML='';fb('');svg.classList.remove('done');
-        const L=ABC[li],col=LCOL[li%LCOL.length],strokes=LETTERS[L];
+        const L=sequence[li],col=LCOL[li%LCOL.length],strokes=LETTERS[L]||NAME_STROKES[L];
+        svg.setAttribute('aria-label','Trace '+L);
         tolerance=[16,12,9][beginTask(L)];
-        svg.innerHTML=`<line class="tl" x1="6" y1="10" x2="94" y2="10"/><line class="tl mid" x1="6" y1="50" x2="94" y2="50"/><line class="tl" x1="6" y1="90" x2="94" y2="90"/>`
+        const lines=NAME_STROKES[L]?[26,49,72]:[10,50,90];
+        svg.innerHTML=lines.map((y,j)=>`<line class="tl${j===1?' mid':''}" x1="6" y1="${y}" x2="94" y2="${y}"/>`).join('')
           +strokes.map(d=>`<path class="track" d="${d}"/>`).join('')+strokes.map(d=>`<path class="guide" d="${d}"/>`).join('')
           +strokes.map(d=>`<path class="ink" d="${d}" style="stroke:${col}"/>`).join('')
           +`<path class="arrow" d="M-2.5 -3.5L2 0L-2.5 3.5"/><g class="startMark"><circle class="pulse" r="6"/><circle r="6"/><text>1</text></g><circle class="hintDot" r="3.6" opacity="0"/>`;
         ink=$$('.ink',svg);ink.forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l+' '+l;p.style.strokeDashoffset=l});
-        ask(`Trace the letter <span class="bigLetter" style="--lc:${col}">${L}</span>`,`Let's trace the letter ${L}! Start at the green dot.`);
-        markAbc();showDots();setStroke();
+        if(name){
+          ask(`Trace <span class="bigLetter" style="--lc:${col}">${L}</span> in ${name}`,
+            `Let's write ${name}! Trace the letter ${L.toUpperCase()}. Start at the green dot.`);
+          showName(li);
+        }else{
+          ask(`Trace the letter <span class="bigLetter" style="--lc:${col}">${L}</span>`,`Let's trace the letter ${L}! Start at the green dot.`);
+          markAbc();dots(T.count%STICKER_EVERY,STICKER_EVERY);
+        }
+        setStroke();
       };
       const letterDone=()=>{
-        G.lock=true;stopHint();const L=ABC[li],[emo,word]=LETTER_WORD[L];
+        G.lock=true;stopHint();
         svg.classList.add('done');sfx.good();
+        if(name){
+          showName(li+1);
+          T.next=(li+1)%sequence.length;
+          if(!T.next)T.count++;
+          prize.textContent=T.next?'Great letter! ✨':`You wrote ${name}! 🎉`;
+          say(prize.textContent);
+          roundDone(li+1,sequence.length,()=>load(T.next),T.next?1250:2200);
+          return;
+        }
+        const L=ABC[li],[emo,word]=LETTER_WORD[L];
         prize.innerHTML=`<span class="big">${emo}</span> ${L} is for ${word}!`;
         say(`${pick(PRAISE)} ${L} is for ${word}!`);
         if(!T.done.includes(L))T.done.push(L);
@@ -1611,11 +1650,16 @@ function showSkills(key){
     const topics=Object.keys(items);
     const count=topics.reduce((n,k)=>n+items[k].count,0);
     const helped=topics.reduce((n,k)=>n+items[k].helped,0);
-    const unit=id==='music'?'song':id==='maze'?'trail':'round';
+    const unit=id==='music'?'song':id==='maze'?'trail':id==='name'?'letter':id==='memory'?'board':'round';
     const wins=p.plays[id]||0;
     let summary=count?count+' '+unit+(count===1?'':'s'):wins?wins+' game'+(wins===1?'':'s')+' completed':'Ready to play';
     const notes=[];
-    if(id==='letters'&&p.trace?.count){
+    if(id==='name'&&p.nameTrace){
+      const {count:n,next}=p.nameTrace;
+      summary=n+' name'+(n===1?'':'s')+' written';
+      if(next)summary+=' · '+next+' of '+PLAYERS[key].name.length+' letters';
+      notes.push('Writing '+PLAYERS[key].name+' with a capital first letter.');
+    }else if(id==='letters'&&p.trace?.count){
       summary=p.trace.done.length+' of 26 letters · '+p.trace.count+' traced';
       notes.push('Letters traced — '+p.trace.done.join(', '));
     }else if(count){
@@ -1626,6 +1670,7 @@ function showSkills(key){
         const matches=topics.reduce((n,k)=>n+(items[k].matches||0),0);
         notes.push(matches?(matches-helped)+' of '+matches+' numbers matched without retries.':'Guided counting grows into matching dots to numbers.');
       }
+      else if(id==='memory')notes.push((count-helped)+' of '+count+' boards completed in two turns per pair or fewer.');
       else notes.push((count-helped)+' of '+count+' completed without retries since tracking began.');
       const review=topics.filter(k=>items[k].review);
       if(review.length)notes.push('Practice again — '+review.join(', '));
@@ -1696,6 +1741,7 @@ hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.classList.add('holdi
 
 </script>
 <script src="garden.js"></script>
+<script src="activities.js"></script>
 <script>
 /* Go! */
 const gardenUI=typeof MyGarden!=='undefined' && $('link[href="garden.css"]').sheet ? MyGarden : null;
