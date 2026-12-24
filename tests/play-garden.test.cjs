@@ -525,12 +525,15 @@ test('a failed navigation cannot replace the offline game', async t => {
     await page.locator('[data-plot="0"]').tap();
     await page.evaluate(async () => {
       await document.fonts.ready;
-      if (!document.documentElement.classList.contains('hasPals')) throw Error('Characters unavailable offline');
+      if (!document.documentElement.matches('.hasPals.hasBlooms')) throw Error('Characters unavailable offline');
       if (![...document.fonts].some(f => f.family === 'Fredoka' && f.status === 'loaded')) throw Error('Font unavailable offline');
+      // Request the actual bytes from the worker, independently of the page's decoded images.
       for (const name of ['field', 'pals', 'blooms', 'icons', 'cover1', 'cover2', 'cover3']) {
-        const image = new Image();
-        image.src = 'art/' + name + '.webp';
-        await image.decode();
+        const response = await fetch('art/' + name + '.webp');
+        if (!response.ok) throw Error(name + ' unavailable offline');
+        const bitmap = await createImageBitmap(await response.blob());
+        if (!bitmap.width || !bitmap.height) throw Error(name + ' failed to decode');
+        bitmap.close();
       }
     });
     assert.equal((await readProgress(page)).rya.garden.seeds, 0);
