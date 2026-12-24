@@ -1,51 +1,6 @@
-/* Twelve games fit in four columns on wide screens and three in portrait. */
-.tiles{max-height:900px;gap:14px}
-.tile{padding:6px 6px 9px;border-radius:21px}
-.tileFoot{margin-top:5px;min-height:34px}
-.thumb{min-height:72px;border-radius:16px}
-.go{width:34px;height:34px}
-@media (orientation:portrait) and (max-width:919px){
-  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));max-height:1050px}
-  .tile,.tile:nth-last-child(2){grid-column:auto}
-}
-@media (max-width:740px), (max-height:660px){
-  .tiles{gap:10px}
-  .go{display:none}
-  .tile{padding:5px;border-radius:16px}
-  .thumb{min-height:52px;border-radius:12px}
-  .tileFoot{justify-content:center;text-align:center;min-height:32px;margin:4px 0 0;width:100%}
-  .tile h3{font-size:clamp(13px,3.6vw,16px)}
-  .badge{font-size:12px;top:3px;left:3px;padding:2px 5px}
-}
-@media (max-width:379px) and (orientation:portrait){
-  .tiles{gap:9px 6px}
-  .tile h3{font-size:13px}
-}
 @media (max-width:440px){
   .gtitle h1{white-space:normal;text-wrap:balance;line-height:1.15;font-size:clamp(16px,5vw,20px)}
 }
-@media (max-width:640px) and (orientation:portrait) and (max-height:690px){
-  .welcome>div:first-child{display:none}
-  .welcome{margin:5px 0 8px;padding:6px}
-  #homePlayers .player{display:flex;flex-direction:row;min-width:0;gap:4px;min-height:44px}
-  #homePlayers .av{font-size:24px}
-  .thumb{min-height:38px}
-  .tileFoot{margin-top:2px}
-}
-@media (orientation:landscape) and (max-height:480px){
-  .tiles{gap:8px}
-  .thumb{min-height:36px}
-  .tileFoot{min-height:18px}
-  .tile h3{font-size:clamp(12px,1.75vw,15px)}
-}
-@media (orientation:landscape) and (max-height:400px){
-  .tile{flex-direction:row;align-items:center;gap:4px;padding:4px}
-  .thumb{flex:0 0 39%;height:100%}
-  .tileFoot{flex:1;min-width:0;margin:0;text-align:left}
-  .badge{top:auto;bottom:0;left:0;padding:0 2px;font-size:10px}
-  .tile h3{font-size:clamp(12px,1.8vw,15px)}
-}
-
 /* Name tracing uses the same large, single-letter drawing surface. */
 .nameStrip{display:flex;justify-content:center;gap:clamp(6px,1.5vw,14px);margin:8px auto}
 .nameStrip span{display:grid;place-items:center;width:1.35em;height:1.5em;border-radius:.35em;

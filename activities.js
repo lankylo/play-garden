@@ -2,7 +2,7 @@
 
 // Extend the existing game registry only when the matching layout is available.
 (() => {
-  if (!$('link[href="activities.css"]').sheet) return;
+  if (!$('#activitiesStyles').sheet) return;
 
   // Keep the first sound the same within each group. Use complete spoken
   // words since speech engines usually read a lone consonant as a letter name.
@@ -172,47 +172,12 @@
     });
   }
 
-
-  const bloom=`<g fill="#ff94a6">${ring(0,0,24,8,12,['#ff94a6','#ff768d'])}
-    <circle r="17" fill="#ffe073"/><circle cx="-6" cy="-2" r="2.5" fill="#714140"/>
-    <circle cx="6" cy="-2" r="2.5" fill="#714140"/>
-    <path d="M-4 5Q0 9 4 5" stroke="#714140" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`;
-  Object.assign(ART,{
-    phonics:svgArt(`${shadowEl(114,175,76)}
-      <g class="a-bob"><path d="M22 39H184Q199 39 199 54V132Q199 147 184 147H88L56 169L60 147H33Q18 147 18 132V54Q18 39 33 39" fill="#fffdf4"/>
-      <text x="36" y="120" fill="#3d699e" font-size="76" font-weight="700">Ss</text></g>
-      <g transform="translate(168 58)"><g class="a-sway">${ring(0,0,38,12,7,['#ffac2c','#ffbe31'])}
-      <circle r="32" fill="#ffdd55"/><g fill="#684339"><circle cx="-11" cy="-4" r="4"/><circle cx="11" cy="-4" r="4"/></g>
-      <path d="M-8 8Q0 18 8 8" stroke="#684339" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>
-      <path d="M143 102q10 10 0 20m13-26q16 16 0 32m13-38q22 22 0 44" fill="none" stroke="#54b5b2" stroke-width="6" stroke-linecap="round"/>`),
-    name:svgArt(`${shadowEl(114,170,78)}
-      <g transform="rotate(-7 112 100)"><rect x="18" y="44" width="182" height="116" rx="20" fill="#df9660"/>
-      <rect x="18" y="38" width="182" height="116" rx="20" fill="#fffdf7"/>
-      <path d="M27 62H188M27 130H188" stroke="#bae1ed" stroke-width="3"/>
-      <path d="M27 96H188" stroke="#bae1ed" stroke-width="3" stroke-dasharray="5 5"/>
-      <path d="M42 72L62 101L84 72M62 101V121" stroke="#ee6e87" stroke-width="11" stroke-linecap="round" fill="none"/>
-      <path d="M99 93L111 114L123 93M111 114L103 136" fill="none" stroke="#9dbee0" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 10"/></g>
-      <g class="a-bob"><g transform="translate(139 113) rotate(31)">
-      <path d="M-14-7V-90Q-14-99 0-99T14-90V-7Z" fill="#fb9265"/><path d="M-14-7V-76H14V-7Z" fill="#ffcd37"/><path d="M-14-76H14" stroke="#5480ac" stroke-width="10"/>
-      <path d="M-14-7H14L0 15Z" fill="#edb27d"/><path d="M-6 6H6L0 15Z" fill="#344661"/></g></g>`),
-    patterns:svgArt(`${shadowEl(115,166,84)}<g class="a-bob" fill="white">
-      <circle cx="70" cy="51" r="13"/><circle cx="97" cy="36" r="18"/><circle cx="132" cy="28" r="13"/></g>
-      <svg x="5" y="56" width="138" height="111">${engine}</svg>
-      <rect x="140" y="105" rx="10" width="70" height="45" fill="#5786cf"/><circle cx="155" cy="154" r="10" fill="#395474"/><circle cx="195" cy="154" r="10" fill="#395474"/>
-      <g transform="translate(174 82) scale(.78)">${bloom}</g>`),
-    memory:svgArt(`${shadowEl(111,172,79)}${[-1,1].map(side=>`
-      <g transform="translate(${112+side*44} 99) rotate(${side*13})"><g class="a-bob ${side===1?'d1':''}">
-        <rect x="-47" y="-58" width="94" height="122" rx="16" fill="#91bdb1"/>
-        <rect x="-47" y="-62" width="94" height="122" rx="16" fill="#fffef8"/>
-        ${bloom}</g></g>`).join('')}`)
-  });
   Object.assign(GAMES,{
     phonics:{title:'Sound Safari',icon:'🔤',desc:'Match the first sounds in words',bg:'linear-gradient(#dcf3ff,#a6dbff)',start:phonics},
     name:{title:'Trace My Name',icon:'🖍️',desc:'Write your own name',bg:'linear-gradient(#fff0cf,#fed799)',start:GAMES.letters.start},
     patterns:{title:'Pattern Train',icon:'🚂',desc:'Complete a repeating pattern',bg:'linear-gradient(#d2f1ff 0 65%,#bce89a 65%)',start:patterns},
     memory:{title:'Memory Meadow',icon:'🌼',desc:'Find pairs of garden friends',bg:'linear-gradient(#d5f5e4,#a3e6c3)',start:memory}
   });
-  Object.assign(ACCENT,{phonics:'#438bd4',name:'#ec8654',patterns:'#ef6059',memory:'#38ae86'});
   Object.assign(challenge,{
     phonics:choices,name:challenge.letters,patterns:['AB patterns','2 objects','2–3 objects'],
     memory:['2 pairs','3 pairs','4 pairs']
