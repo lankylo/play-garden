@@ -467,6 +467,69 @@ h1,h2,h3{font-weight:700}
    .card,.shapes .card,.foods .card{height:min(150px,calc(var(--room) - 40px))}
  }
 }
+/* Keep the familiar card size with two choices and fit four on a single row. */
+#gBoard[data-level="0"] .choices{grid-template-columns:repeat(2,minmax(0,1fr));width:67%;max-width:440px}
+#gBoard[data-level="0"] :is(.shapes,.foods){max-width:318px}
+#gBoard[data-level="2"] .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,14px)}
+#gBoard[data-level="2"] .card{min-width:0;padding:0;font-size:clamp(38px,10vw,78px)}
+#gBoard[data-level="0"] .garden{grid-template-columns:repeat(2,1fr);max-width:min(70%,416px)}
+#gBoard[data-level="2"] .counter{gap:clamp(4px,1vw,9px)}
+#gBoard[data-level="2"] .counter i{width:min(9vw,36px);height:min(9vw,36px);font-size:18px}
+.numberPick{background:white;color:#225c85;font-size:clamp(30px,8vmin,56px);font-weight:600;
+  border-radius:50%;width:clamp(50px,15vmin,100px);aspect-ratio:1;box-shadow:0 5px 0 #87c9ea}
+.numberPick.right{background:#c5eeae}
+.numberPick.nope{animation:shake .4s}
+.guided .bar:not(.next){opacity:.45}
+@media(min-width:500px) and (max-height:720px){
+  #gBoard[data-level="0"] .choices{max-width:min(440px,calc((var(--room) - 34px)*2))}
+  #gBoard[data-level="0"] :is(.shapes,.foods){max-width:min(318px,calc((var(--room) - 40px)*2))}
+  #gBoard[data-level="0"] .garden{width:min(100%,416px,var(--room))}
+  #gBoard[data-level="2"] .card{font-size:clamp(36px,min(9vw,var(--room)*.38),78px)}
+}
+@media(max-width:499px){
+  .bubble{max-width:23vw;max-height:23vw}
+}
+
+/* Grown-up controls */
+#grown .ocard{display:flex;flex-direction:column;overflow:hidden;max-height:calc(var(--page-height) - 32px)}
+#gset,#gate{overflow:auto;overscroll-behavior:contain}
+#grown .actions{margin:12px 0 3px}
+#grown .btn{padding:10px 24px}
+#grown.learning .ocard{width:min(100%,560px)}
+.grownTabs,#learnPlayers{display:flex;gap:6px;padding:5px;border-radius:18px;background:#f2efe6;margin:14px 0}
+.grownTabs button,#learnPlayers button{flex:1;padding:10px 4px;border-radius:14px;font-weight:600;min-height:42px}
+.grownTabs [aria-pressed=true]{background:white;box-shadow:0 2px 4px #293a501a}
+#learnPlayers{background:#e8f5e2;margin:0 0 8px}
+#learnPlayers [aria-pressed=true]{background:#bce5ac;color:#24482c}
+#learning{text-align:left}
+#learning .row{border:none;padding:8px 4px}
+#learning small{display:block;font-size:14px;font-weight:400;color:#516378;margin-top:3px}
+#learning .tip{color:#516378}
+#skills details{border-bottom:1px solid #eee9df}
+#skills summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;font-weight:600}
+#skills summary::-webkit-details-marker{display:none}
+#skills summary::after{content:'›';font-size:22px;color:#59697a}
+#skills details[open] summary::after{transform:rotate(90deg)}
+.skillIcon{display:grid;place-items:center;border-radius:13px;font-size:24px;flex:none;width:42px;height:42px}
+.skillLevel{margin-left:auto;font-size:14px;color:#405478;white-space:nowrap;background:#edf2fe;padding:5px 9px;border-radius:10px}
+#skills p{font-size:15px;color:#394d62;line-height:1.4;margin:0 0 10px;padding-inline:4px}
+@media(min-width:481px) and (max-height:880px){
+  #grown .ocard{padding:14px 20px}
+  #grown h2{font-size:24px;margin:0}
+  #grown .grownTabs,#learnPlayers{margin:6px 0;padding:3px}
+  .grownTabs button,#learnPlayers button{padding:6px;min-height:36px}
+  #skills summary{padding:6px 0}
+  #skills .skillIcon{width:36px;height:36px;font-size:21px}
+  #learning .row{padding:4px}
+}
+@media(max-width:480px){
+  #grown .ocard{padding:15px}
+  #grown h2{font-size:24px}
+  #skills summary{display:grid;grid-template-columns:40px 1fr 12px;gap:5px 10px}
+  #skills summary::after{grid-area:1/3/3}
+  .skillIcon{grid-row:1/3}
+  .skillLevel{margin:0;justify-self:start;grid-column:2}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="garden.css">
@@ -549,7 +612,21 @@ h1,h2,h3{font-weight:700}
     <button class="hold" id="holdBtn"><i></i><span>Hold me</span></button>
   </div>
   <div id="gset" hidden>
-    <h2>Grown-up settings</h2>
+    <h2>For grown-ups</h2>
+    <div class="grownTabs">
+      <button id="settingsTab" aria-controls="grownSettings">Settings</button>
+      <button id="learningTab" aria-controls="learning">Learning</button>
+    </div>
+    <section id="learning" aria-labelledby="learningTab" hidden>
+      <div id="learnPlayers" role="group" aria-label="Whose progress to view"></div>
+      <label class="row">
+        <span>Adaptive difficulty<small id="autoHint"></small></span>
+        <input type="checkbox" class="switch" id="adaptive">
+      </label>
+      <div id="skills"></div>
+      <p class="tip">Tap a game to see what your child practiced. Progress stays in this browser and is kept when you reset stickers and stars.</p>
+    </section>
+    <section id="grownSettings" aria-labelledby="settingsTab">
     <label class="row"><span>🗣️ Voice helper</span><input type="checkbox" class="switch" id="setVoice"></label>
     <label class="row"><span>🎵 Sound effects</span><input type="checkbox" class="switch" id="setSfx"></label>
     <label class="row"><span>🧒 Voice</span><select class="sel" id="setVoiceName"></select></label>
@@ -558,6 +635,7 @@ h1,h2,h3{font-weight:700}
     <div class="row"><span class="muted" id="voiceNote"></span><button class="pill" id="testVoice">▶ Test</button></div>
     <div class="row"><span>Reset stickers and stars</span><span style="display:flex;gap:6px;flex-wrap:wrap" id="resetBtns"></span></div>
     <p class="tip">Gardens, stickers and settings are saved in this browser only. Add this page to your home screen for full-screen play.</p>
+    </section>
   </div>
   <div class="actions"><button class="btn alt" id="closeGrown">Close</button></div>
 </div></div>
@@ -718,17 +796,71 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
    ========================================================= */
 const board=$('#gBoard');
 const G={id:null,token:0,lock:false,prompt:'',onKey:null};
+
+// Each entry is one completed task, never a raw tap or time spent playing.
+// Start at the familiar setting. A child can pause or leave without a result.
+// Bubble Count originally guides every pop. Offer number matching only
+// after practice, and don't infer number recognition from guided pops.
+const initialLevel=id=>id==='bubbles'?0:1;
+function levelFor(p,id){
+  return p.adaptive===false ? initialLevel(id) : (p.learning?.[id]?.level ?? initialLevel(id));
+}
+function beginTask(item){
+  G.item=item;
+  G.retry=false;
+  const level=levelFor(progress[player],G.id);
+  board.dataset.level=level;
+  return level;
+}
+function recordTask(){
+  if(G.item==null)return;
+  const p=progress[player];
+  const games=p.learning??={};
+  const skill=games[G.id]??={level:initialLevel(G.id),recent:[],items:{}};
+  const item=skill.items[G.item]??={count:0,helped:0};
+  item.count++;
+  if(G.id==='bubbles' && levelFor(p,G.id)>0)item.matches=(item.matches||0)+1;
+  item.review=G.retry;
+  if(G.retry)item.helped++;
+  G.item=null;
+  if(p.adaptive===false)return;
+
+  // Discard the window after changing level so the next adjustment needs
+  // fresh evidence. One difficult round counts once however many retries.
+  const recent=skill.recent;
+  recent.push(G.retry);
+  if(recent.length>5)recent.shift();
+  const retries=recent.filter(Boolean).length;
+  if(retries>=3 && skill.level>0){
+    skill.level--;
+    skill.recent=[];
+  }else if(recent.length===5 && retries<=1 && skill.level<2){
+    skill.level++;
+    skill.recent=[];
+  }
+}
+
+// Bring back one previously tricky prompt among a fresh mix of choices.
+function practiceSet(pool,count,key=x=>x){
+  const items=progress[player].learning?.[G.id]?.items;
+  const mixed=shuffle(pool);
+  const review=mixed.find(x=>items?.[key(x)]?.review);
+  if(review===undefined || progress[player].adaptive===false)return mixed.slice(0,count);
+  return shuffle([review,...mixed.filter(x=>x!==review).slice(0,count-1)]);
+}
 function later(fn,ms){const t=G.token;setTimeout(()=>{if(t===G.token)fn()},ms)}
 function ask(html,speech){$('#gQ').innerHTML=html;G.prompt=speech||'';say(G.prompt)}
 function dots(i,n){$('#gDots').innerHTML=n?Array.from({length:n},(_,k)=>`<i class="dot${k<i?' done':''}${k===i?' now':''}"></i>`).join(''):''}
 function fb(text,kind='good'){const f=$('#gFb');f.textContent=text;f.className='feedback '+kind}
-function nope(el){el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');sfx.oops()}
+function nope(el){G.retry=true;el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');sfx.oops()}
 const CHIP={red:'#ef4444',orange:'#ff9425',yellow:'#ffd23f',green:'#3fae4f',blue:'#3b8cff',purple:'#9b5de5',pink:'#ff82c0'};
 const chip=c=>`<span class="chip" style="background:${CHIP[c]};${c==='yellow'?'color:#293a50;text-shadow:none':''}">${c}</span>`;
 
 function startGame(id){
   const g=GAMES[id];
-  G.token++;G.id=id;G.lock=false;G.onKey=null;G.onAgain=null;G.prompt='';
+  G.token++;G.id=id;G.lock=false;G.onKey=null;G.onAgain=null;G.prompt='';G.item=null;
+  delete board.dataset.level;
+  board.classList.remove('guided');
   hush();hideOverlay('#party');
   $('#gTitle').textContent=g.title+' '+g.icon;
   board.innerHTML='';fb('');$('#gQ').innerHTML='';dots(0,0);
@@ -747,9 +879,10 @@ function exitGame(){
 }
 function roundDone(completed,total,next,delay){
   G.lock=true;
+  recordTask();
   dots(completed,total);
   if(completed===total)finish(delay);
-  else later(next,delay);
+  else{saveProgress();later(next,delay)}
 }
 // Record the win now. Leaving during the feedback should only cancel the party.
 function finish(delay,opts={}){
@@ -856,6 +989,19 @@ const LEVELS=[
   ['B...#','###.#','.....','.###.','....C'],
   ['B.#..','#.#.#','....#','.##..','..##C'],
   ['...#C','.#.#.','B#...','.###.','...#.']
+];
+const TRAILS=[
+  [
+    ['#####','#####','B...C','#####','#####'],
+    ['###C#','###.#','#B..#','#####','#####'],
+    ['#B###','#...#','###.#','#C..#','#####']
+  ],
+  LEVELS,
+  [
+    ['B....','.###.','...#.','##.#.','C....'],
+    ['C#...','.#.#.','...#.','##.#.','B..#.'],
+    ['B....','##.#.','...#.','.###.','...#C']
+  ]
 ];
 
 /* Letter strokes for tracing, in a 100×100 box (top line y=10, middle y=50, bottom y=90).
@@ -1021,10 +1167,11 @@ function dragOrTap(btn,target,onDrop){
 const GAMES={
   animals:{title:'Animal Sounds',icon:'🦁',desc:'Listen and find the animal',bg:'linear-gradient(135deg,#ffdcd2,#ffc5b8)',
     start(){
-      const rounds=shuffle(ANIMALS).slice(0,5);let i=0;
+      const rounds=practiceSet(ANIMALS,5,a=>a.n);let i=0;
       const round=()=>{
         G.lock=false;const r=rounds[i];dots(i,rounds.length);fb('');
-        const opts=shuffle([r,...shuffle(ANIMALS.filter(a=>a!==r)).slice(0,2)]);
+        const level=beginTask(r.n);
+        const opts=shuffle([r,...shuffle(ANIMALS.filter(a=>a!==r)).slice(0,level+1)]);
         ask(`Who says “${r.s}”?`,`Who says, ${r.s}`);
         board.innerHTML=`<div class="choices">${opts.map((o,k)=>`<button class="card" data-k="${k}" aria-label="${o.n}">${o.e}</button>`).join('')}</div><p class="hint">${spk.disabled?'Tap the matching animal':'Tap 🔊 to hear it again'}</p>`;
         $$('.card',board).forEach(b=>b.onclick=()=>{
@@ -1043,10 +1190,12 @@ const GAMES={
 
   garden:{title:'Color Garden',icon:'🌷',desc:'Find the flowers by color',bg:'linear-gradient(135deg,#fff0b6,#ffdc7d)',
     start(){
-      const cols=shuffle(Object.keys(FCOL)).slice(0,4);let i=0;
+      const cols=practiceSet(Object.keys(FCOL),4);let i=0;
       const round=()=>{
-        G.lock=false;const c=cols[i],k=2+Math.floor(Math.random()*2),others=Object.keys(FCOL).filter(x=>x!==c);
-        const fl=shuffle([...Array(k).fill(c),...Array.from({length:6-k},()=>pick(others))]);let found=0;
+        G.lock=false;const c=cols[i],level=beginTask(c);
+        const others=shuffle(Object.keys(FCOL).filter(x=>x!==c)).slice(0,level+1);
+        const size=level===0?4:6,k=level===0?1:pick([2,3]);
+        const fl=shuffle([...Array(k).fill(c),...Array.from({length:size-k},(_,j)=>others[j%others.length])]);let found=0;
         dots(i,cols.length);fb('');
         ask(`Find all the ${chip(c)} flowers`,`Can you find all the ${c} flowers?`);
         board.innerHTML=`<div class="garden">${fl.map((f,j)=>`<button class="flower" data-j="${j}" aria-label="${f} flower">${flowerSVG(FCOL[f],5+Math.floor(Math.random()*4))}</button>`).join('')}</div>`;
@@ -1066,10 +1215,11 @@ const GAMES={
 
   shapes:{title:'Shape Builder',icon:'🏠',desc:'Find the missing shape',bg:'linear-gradient(135deg,#d6eff8,#a9dff2)',
     start(){
-      const scenes=shuffle(SCENES).slice(0,4);let i=0;
+      const scenes=practiceSet(SCENES,4,s=>s.shape);let i=0;
       const round=()=>{
         G.lock=false;const s=scenes[i];dots(i,scenes.length);fb('');ask(s.q,s.q);
-        const opts=shuffle([s.shape,...shuffle(SHAPES.filter(x=>x!==s.shape)).slice(0,2)]);
+        const level=beginTask(s.shape);
+        const opts=shuffle([s.shape,...shuffle(SHAPES.filter(x=>x!==s.shape)).slice(0,level+1)]);
         board.innerHTML=`<svg class="scene" viewBox="0 0 240 180" role="img" aria-label="picture with a missing shape">${s.art}${shapeEl(s.shape,s.x,s.y,s.r,`class="missing" style="--ink:${s.ink||'#293a50'}"`)}${s.top||''}</svg><div class="choices shapes">${opts.map(o=>`<button class="card" data-s="${o}" aria-label="${o}"><svg viewBox="0 0 100 100">${shapeEl(o,50,54,34,`fill="${SHAPE_COL[o]}"`)}</svg></button>`).join('')}</div>`;
         $$('.shapes .card',board).forEach(b=>b.onclick=()=>{
           if(G.lock)return;const o=b.dataset.s;
@@ -1085,11 +1235,11 @@ const GAMES={
 
   monster:{title:'Feed the Monster',icon:'👾',desc:'What does Munch want?',bg:'linear-gradient(135deg,#d9f1d6,#a7dba7)',thumb:MONSTER,
     start(){
-      const reqs=shuffle(['red','yellow','green','orange','purple','food']).slice(0,4);let i=0;const eaten=[];
+      const reqs=practiceSet(['red','yellow','green','orange','purple','food'],4);let i=0;const eaten=[];
       const round=()=>{
-        G.lock=false;const q=reqs[i];let ans,opts;
-        if(q==='food'){ans=pick(FOODS);opts=shuffle([ans,...shuffle(THINGS).slice(0,2)])}
-        else{ans=pick(FOODS.filter(f=>f.c===q));const oc=shuffle(['red','yellow','green','orange','purple'].filter(c=>c!==q)).slice(0,2);opts=shuffle([ans,...oc.map(c=>pick(FOODS.filter(f=>f.c===c)))])}
+        G.lock=false;const q=reqs[i],level=beginTask(q);let ans,opts;
+        if(q==='food'){ans=pick(FOODS);opts=shuffle([ans,...shuffle(THINGS).slice(0,level+1)])}
+        else{ans=pick(FOODS.filter(f=>f.c===q));const oc=shuffle(['red','yellow','green','orange','purple'].filter(c=>c!==q)).slice(0,level+1);opts=shuffle([ans,...oc.map(c=>pick(FOODS.filter(f=>f.c===c)))])}
         dots(i,reqs.length);fb('');
         if(q==='food')ask('Munch is hungry! What can Munch eat?','Munch is hungry! What can Munch eat?');
         else ask(`Munch wants something ${chip(q)}`,`Munch wants something ${q}!`);
@@ -1122,20 +1272,43 @@ const GAMES={
 
   bubbles:{title:'Bubble Count',icon:'🫧',desc:'Pop and count together',bg:'linear-gradient(135deg,#e3f4ff,#b6e2f7)',
     start(){
-      const targets=shuffle([1,2,3,4,5]);let i=0;
+      const used=[];
       const round=()=>{
-        G.lock=false;const n=targets[i];let popped=0;dots(i,targets.length);fb('');
+        const level=levelFor(progress[player],'bubbles');
+        const pool=level===2?[4,5,6,7,8]:[1,2,3,4,5];
+        const n=pick(pool.filter(k=>!used.includes(k)));
+        used.push(n);beginTask(n);
+        G.lock=false;let popped=0;dots(used.length-1,5);fb('');
         ask(`Pop <b class="bignum">${n}</b> bubble${n>1?'s':''}`,`Pop ${NUM[n]} bubble${n>1?'s':''}!`);
-        const count=n+2+Math.floor(Math.random()*2);
+        const count=Math.min(8,n+pick([2,3]));
         board.innerHTML=`<div class="counter">${'<i></i>'.repeat(n)}</div><div class="pond">${Array.from({length:count},()=>`<button class="bubble" aria-label="bubble" style="--s:${(68+Math.random()*44)|0}px;--h:${(180+Math.random()*140)|0};--d:${(-Math.random()*1.6).toFixed(2)}s"></button>`).join('')}</div>`;
         const slots=$$('.counter i',board);
+        const complete=()=>{
+          later(()=>{sfx.good();fb(`You popped ${n}! 🎉`);say(`${pick(PRAISE)} You popped ${NUM[n]} bubble${n>1?'s':''}!`)},700);
+          roundDone(used.length,5,round,3000);
+        };
+        const matchNumber=()=>{
+          ask('How many did you pop?','How many did you pop? Tap the number.');
+          slots.forEach(s=>s.textContent='');
+          const opts=shuffle([n,...shuffle(pool.filter(k=>k!==n)).slice(0,level)]);
+          $('.pond',board).innerHTML=opts.map(k=>`<button class="numberPick">${k}</button>`).join('');
+          G.lock=false;
+          $$('.numberPick',board).forEach(b=>b.onclick=()=>{
+            if(G.lock)return;
+            if(+b.textContent===n){b.classList.add('right');complete()}
+            else{
+              nope(b);slots.forEach((s,i)=>s.textContent=i+1);
+              fb('Count the dots together 💛','oops');say(`You popped ${NUM[n]}. Can you find ${NUM[n]}?`);
+            }
+          });
+        };
         $$('.bubble',board).forEach(b=>b.onclick=()=>{
           if(G.lock||b.classList.contains('popped'))return;
           b.classList.add('popped');popped++;sfx.pop();slots[popped-1].classList.add('on');slots[popped-1].textContent=popped;say(NUM[popped]);
           if(popped===n){
             G.lock=true;$$('.bubble:not(.popped)',board).forEach(x=>x.classList.add('gone'));
-            later(()=>{sfx.good();fb(`You popped ${n}! 🎉`);say(`${pick(PRAISE)} You popped ${NUM[n]} bubble${n>1?'s':''}!`)},700);
-            roundDone(++i,targets.length,round,3000);
+            if(level>0)later(matchNumber,850);
+            else complete();
           }
         });
       };
@@ -1146,7 +1319,9 @@ const GAMES={
     start(){
       let lv=0;
       const level=()=>{
-        G.lock=false;const L=LEVELS[lv],N=L.length;let pr=0,pc=0,gr=0,gc=0;const visited=new Set();
+        const difficulty=levelFor(progress[player],'maze');
+        beginTask(['Short','Classic','Branching'][difficulty]+' trail '+(lv+1));
+        G.lock=false;const L=TRAILS[difficulty][lv],N=L.length;let pr=0,pc=0,gr=0,gc=0;const visited=new Set();
         L.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='B'){pr=r;pc=c}if(ch==='C'){gr=r;gc=c}}));
         dots(lv,LEVELS.length);fb('');
         ask('Help Bunny hop to the carrot! 🥕','Help Bunny hop to the carrot! Tap the paw prints.');
@@ -1160,7 +1335,7 @@ const GAMES={
         const moveTo=(r,c)=>{
           if(G.lock||!inside(r,c))return;const d=Math.abs(r-pr)+Math.abs(c-pc);if(d===0)return;
           if(!free(r,c)){nope(cells[r*N+c]);fb('Oops, a bush! Hop around it 🌳','oops');say('Oops, a bush! Find another way.');return}
-          if(d!==1){sfx.oops();fb('One hop at a time! 🐾','oops');say('One hop at a time! Tap a glowing square.');return}
+          if(d!==1){G.retry=true;sfx.oops();fb('One hop at a time! 🐾','oops');say('One hop at a time! Tap a glowing square.');return}
           visited.add(pr+','+pc);pr=r;pc=c;sfx.hop();bunny.innerHTML='<span>🐰</span>';fb('');
           if(r===gr&&c===gc){
             G.lock=true;update();
@@ -1178,7 +1353,7 @@ const GAMES={
   letters:{title:'Letter Trace',icon:'✏️',desc:'Trace letters with your finger',bg:'linear-gradient(135deg,#fde3ef,#f6bcd6)',
     start(){
       const P=progress[player];P.trace=Object.assign({done:[],next:0,count:0},P.trace);const T=P.trace,tok=G.token;
-      let li=T.next%ABC.length,si=0,ink=[],samples=[],idx=0,len=0,tracing=false,hintId=0,lastTick=0;
+      let li=T.next%ABC.length,si=0,ink=[],samples=[],idx=0,len=0,tracing=false,hintId=0,lastTick=0,tolerance;
       board.innerHTML=`<div class="traceWrap"><svg class="traceSvg" viewBox="0 0 100 100" role="img" aria-label="letter to trace"></svg></div><div class="tracePrize"></div><div class="abc">${ABC.map((L,i)=>`<button data-i="${i}" aria-label="letter ${L}">${L}</button>`).join('')}</div>`;
       const svg=$('.traceSvg',board),prize=$('.tracePrize',board),abcBtns=$$('.abc button',board);
       const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -1215,6 +1390,7 @@ const GAMES={
       const load=i=>{
         G.lock=false;li=i;si=0;tracing=false;prize.innerHTML='';fb('');svg.classList.remove('done');
         const L=ABC[li],col=LCOL[li%LCOL.length],strokes=LETTERS[L];
+        tolerance=[16,12,9][beginTask(L)];
         svg.innerHTML=`<line class="tl" x1="6" y1="10" x2="94" y2="10"/><line class="tl mid" x1="6" y1="50" x2="94" y2="50"/><line class="tl" x1="6" y1="90" x2="94" y2="90"/>`
           +strokes.map(d=>`<path class="track" d="${d}"/>`).join('')+strokes.map(d=>`<path class="guide" d="${d}"/>`).join('')
           +strokes.map(d=>`<path class="ink" d="${d}" style="stroke:${col}"/>`).join('')
@@ -1229,7 +1405,7 @@ const GAMES={
         prize.innerHTML=`<span class="big">${emo}</span> ${L} is for ${word}!`;
         say(`${pick(PRAISE)} ${L} is for ${word}!`);
         if(!T.done.includes(L))T.done.push(L);
-        T.count++;T.next=(li+1)%ABC.length;markAbc();
+        T.count++;T.next=(li+1)%ABC.length;markAbc();recordTask();
         const prizeTime=T.count%STICKER_EVERY===0;
         dots(prizeTime?STICKER_EVERY:T.count%STICKER_EVERY,STICKER_EVERY);
         if(prizeTime)finish(2700,{again:'Keep tracing ✏️',onAgain:()=>load(T.next)});
@@ -1242,7 +1418,7 @@ const GAMES={
       };
       const advance=q=>{
         let best=-1;const end=Math.min(samples.length-1,idx+26);
-        for(let k=idx;k<=end;k++)if(D(q,samples[k])<12)best=k;
+        for(let k=idx;k<=end;k++)if(D(q,samples[k])<tolerance)best=k;
         if(best>idx){
           idx=best;setInk();
           const now=Date.now();if(now-lastTick>90){lastTick=now;tone(440+600*idx/(samples.length-1),.06,'triangle',.06)}
@@ -1251,8 +1427,8 @@ const GAMES={
       };
       svg.onpointerdown=e=>{
         if(G.lock)return;e.preventDefault();const q=toSvg(e);
-        if(D(q,samples[idx])<15){tracing=true;stopHint();fb('');try{svg.setPointerCapture(e.pointerId)}catch(_){}advance(q)}
-        else{fb(idx===0?'Start at the green dot! 🟢':'Keep going from where you stopped ✨','oops');if(idx===0)say('Start at the green dot!');runHint()}
+        if(D(q,samples[idx])<tolerance+3){tracing=true;stopHint();fb('');try{svg.setPointerCapture(e.pointerId)}catch(_){}advance(q)}
+        else{G.retry=true;fb(idx===0?'Start at the green dot! 🟢':'Keep going from where you stopped ✨','oops');if(idx===0)say('Start at the green dot!');runHint()}
       };
       svg.onpointermove=e=>{
         if(!tracing)return;
@@ -1266,19 +1442,33 @@ const GAMES={
 
   music:{title:'Music Garden',icon:'🎶',desc:'Play songs on the xylophone',bg:'linear-gradient(135deg,#e5dcff,#c8baf4)',
     start(){
-      let mode=null,pos=0,demoId=0,demoing=false;
+      let mode=null,pos=0,demoId=0,demoing=false,level=1;
       ask('Tap the bars to make music!','Tap the colorful bars to make music!');
       board.innerHTML=`<div class="songBtns"><button class="pill on" data-song="">🎵 Free play</button>${Object.entries(SONGS).map(([k,s])=>`<button class="pill" data-song="${k}">${s.icon} ${s.name}</button>`).join('')}</div><div class="prog" hidden><i></i></div><div class="xylo">${NOTES.map((_,i)=>`<button class="bar" data-i="${i}" style="--i:${i};--c:${BAR_COL[i]}" aria-label="note ${i+1}"></button>`).join('')}</div>`;
       const bars=$$('.bar',board),prog=$('.prog',board);
-      const mark=()=>{bars.forEach((b,k)=>b.classList.toggle('next',!!mode&&!demoing&&k===SONGS[mode].n[pos]));prog.firstChild.style.width=mode?(pos/SONGS[mode].n.length*100)+'%':'0'};
+      const mark=()=>{
+        const next=mode&&!demoing?SONGS[mode].n[pos]:undefined;
+        bars.forEach(b=>b.classList.remove('next'));
+        prog.firstChild.style.width=mode?(pos/SONGS[mode].n.length*100)+'%':'0';
+        board.classList.toggle('guided',level===0&&next!==undefined);
+        if(next===undefined)return;
+        const song=demoId,step=pos;
+        const light=()=>{if(song===demoId&&step===pos)bars[next].classList.add('next')};
+        if(level===2)later(light,1200);
+        else light();
+      };
       const hit=(i,x,y)=>{note(i);const b=bars[i];b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(x===undefined){const r=b.getBoundingClientRect();x=r.left+r.width/2;y=r.top+20}floatNote(x,y)};
       bars.forEach((b,i)=>{
         b.onpointerdown=e=>{
           e.preventDefault();hit(i,e.clientX,e.clientY);
-          if(mode&&!demoing&&!G.lock&&i===SONGS[mode].n[pos]){
-            pos++;mark();
-            if(pos===SONGS[mode].n.length){fb('What a lovely song! 🎉');finish(700)}
+          if(!mode||demoing||G.lock)return;
+          if(i!==SONGS[mode].n[pos]){
+            G.retry=true;
+            bars[SONGS[mode].n[pos]].classList.add('next');
+            return;
           }
+          pos++;mark();
+          if(pos===SONGS[mode].n.length){fb('What a lovely song! 🎉');recordTask();finish(700)}
         };
         b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onpointerdown({preventDefault(){},clientX:undefined})}};
       });
@@ -1286,12 +1476,17 @@ const GAMES={
         if(G.lock)return;
         $$('[data-song]',board).forEach(x=>x.classList.toggle('on',x===btn));
         mode=btn.dataset.song||null;pos=0;prog.hidden=!mode;const my=++demoId;fb('');
-        if(!mode){demoing=false;mark();ask('Tap the bars to make music!','Free play! Tap any bar.');return}
-        const s=SONGS[mode];demoing=true;mark();
+        if(!mode){G.item=null;demoing=false;mark();ask('Tap the bars to make music!','Free play! Tap any bar.');return}
+        const s=SONGS[mode];level=beginTask(s.name);demoing=true;mark();
         ask(`Listen to ${s.name} 👂`,'Listen first!');
         let t=1100;
         s.n.forEach((ni,k)=>{later(()=>{if(my===demoId)hit(ni)},t);t+=s.d[k]*BEAT});
-        later(()=>{if(my!==demoId)return;demoing=false;mark();ask('Your turn! Tap the glowing bar ✨','Your turn! Tap the glowing bar.')},t+300);
+        later(()=>{
+          if(my!==demoId)return;
+          demoing=false;mark();
+          const prompt=level===2?'Try a note or wait for the glow':'Your turn! Tap the glowing bar';
+          ask(prompt+' ✨',prompt);
+        },t+300);
       });
     }}
 };
@@ -1392,14 +1587,87 @@ function syncSound(){
 $('#soundToggle').onclick=()=>{settings.muted=!settings.muted;saveSettings();syncSound();if(settings.muted)hush();else{sfx.tap();say('Sound on!')}};
 
 /* Grown-ups panel with a press-and-hold gate */
+const choices=['2 choices','3 choices','4 choices'];
+const challenge={
+  animals:choices, shapes:choices, monster:choices,
+  garden:['2 colors','3 colors','4 colors'],
+  bubbles:['Count to 5','Match 1–5','Match 4–8'],
+  maze:['Short trails','Classic trails','Branching trails'],
+  letters:['Wider path','Regular path','Narrower path'],
+  music:['Highlight one bar','Glowing bars','Delayed hints']
+};
+let learner;
+function showSkills(key){
+  // Looking at a sibling's progress must never switch the active player.
+  learner=key;
+  const p=progress[key];
+  const auto=p.adaptive!==false;
+  $('#adaptive').checked=auto;
+  $('#autoHint').textContent=auto?'Each game adjusts as '+PLAYERS[key].name+' practices.':'Games stay at the standard setting.';
+  $$('#learnPlayers button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===key)));
+  $('#skills').innerHTML='';
+  for(const id of ORDER){
+    const game=GAMES[id],items=p.learning?.[id]?.items||{};
+    const topics=Object.keys(items);
+    const count=topics.reduce((n,k)=>n+items[k].count,0);
+    const helped=topics.reduce((n,k)=>n+items[k].helped,0);
+    const unit=id==='music'?'song':id==='maze'?'trail':'round';
+    const wins=p.plays[id]||0;
+    let summary=count?count+' '+unit+(count===1?'':'s'):wins?wins+' game'+(wins===1?'':'s')+' completed':'Ready to play';
+    const notes=[];
+    if(id==='letters'&&p.trace?.count){
+      summary=p.trace.done.length+' of 26 letters · '+p.trace.count+' traced';
+      notes.push('Letters traced — '+p.trace.done.join(', '));
+    }else if(count){
+      notes.push('Practiced — '+topics.map(k=>k+' × '+items[k].count).join(', '));
+    }
+    if(count){
+      if(id==='bubbles'){
+        const matches=topics.reduce((n,k)=>n+(items[k].matches||0),0);
+        notes.push(matches?(matches-helped)+' of '+matches+' numbers matched without retries.':'Guided counting grows into matching dots to numbers.');
+      }
+      else notes.push((count-helped)+' of '+count+' completed without retries since tracking began.');
+      const review=topics.filter(k=>items[k].review);
+      if(review.length)notes.push('Practice again — '+review.join(', '));
+    }else notes.push('Complete a round to start tracking practice here.');
+    const row=document.createElement('details');
+    row.dataset.skill=id;
+    row.innerHTML=`<summary><span class="skillIcon" style="background:${game.bg}" aria-hidden="true">${game.icon}</span>
+      <span>${game.title}<small></small></span><span class="skillLevel">${challenge[id][levelFor(p,id)]}</span></summary>`;
+    $('small',row).textContent=summary;
+    for(const note of notes){
+      const line=document.createElement('p');line.textContent=note;row.append(line);
+    }
+    $('#skills').append(row);
+  }
+}
+function grownTab(learning){
+  $('#grown').classList.toggle('learning',learning);
+  $('#learning').hidden=!learning;
+  $('#grownSettings').hidden=learning;
+  $('#learningTab').setAttribute('aria-pressed',String(learning));
+  $('#settingsTab').setAttribute('aria-pressed',String(!learning));
+  if(learning)showSkills(learner);
+  $('#gset').scrollTop=0;
+}
+$('#learningTab').onclick=()=>grownTab(true);
+$('#settingsTab').onclick=()=>grownTab(false);
+$('#adaptive').onchange=e=>{
+  progress[learner].adaptive=e.target.checked;
+  saveProgress();
+  showSkills(learner);
+};
 function openGrown(){
+  learner=player||'zeyn';grownTab(false);
+  $('#learnPlayers').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button data-k="${k}">${p.av} ${p.name}</button>`).join('');
+  $$('#learnPlayers button').forEach(b=>b.onclick=()=>showSkills(b.dataset.k));
   $('#gate').hidden=false;$('#gset').hidden=true;
   $('#setVoice').checked=settings.voice;$('#setSfx').checked=settings.sfx;$('#setSlow').checked=settings.slow;
   $('#setPitch').value=settings.pitch;fillVoiceList();
   $('#resetBtns').innerHTML=Object.entries(PLAYERS).map(([k,p])=>`<button class="pill" data-reset="${k}">${p.av} ${p.name}</button>`).join('');
   $$('[data-reset]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.reset;
-    if(!confirm(`Reset ${PLAYERS[k].name}'s stickers and stars? This removes placed stickers too. Flowers, seeds and letter tracing progress will be kept.`))return;
+    if(!confirm(`Reset ${PLAYERS[k].name}'s stickers and stars? This removes placed stickers too. Flowers, seeds, learning and tracing progress will be kept.`))return;
     gardenFor(progress[k]).decorations={};
     progress[k].stickers=[];progress[k].plays={};
     saveProgress();b.textContent='✓ Reset';route();

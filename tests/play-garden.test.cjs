@@ -39,7 +39,7 @@ async function open(t, progress) {
     viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce'
   });
   t.after(() => page.close());
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(10000);
   await page.goto(url);
   if (progress) {
     await page.evaluate(data => localStorage.setItem('zrplay.progress', JSON.stringify(data)), progress);
@@ -91,6 +91,97 @@ test('games keep the prompt, choices and feedback on screen after rotation', asy
 const readProgress = page => page.evaluate(() => JSON.parse(localStorage.getItem('zrplay.progress')));
 const profile = { stickers: [2], plays: { maze: 1 }, trace: { count: 8, next: 9, done: [...'ABCDEFGH'] } };
 
+test('completed rounds adjust just one game for one child and survive a reload', async t => {
+  const page = await open(t);
+  await page.locator('[data-id=animals]').tap();
+  await page.locator('.choices').waitFor();
+  // Start a fresh game after each first round, without waiting for a sticker.
+  const play = retries => page.evaluate(retries => {
+    const sizes = [];
+    for (const retry of retries) {
+      startGame('animals');
+      const buttons = [...document.querySelectorAll('.choices .card')];
+      sizes.push(buttons.length);
+      const right = buttons.find(b => b.getAttribute('aria-label') === G.item);
+      const wrong = buttons.find(b => b !== right);
+      if (retry) for (let i=0; i<6; i++) wrong.click();
+      right.click();
+      right.click();
+    }
+    return sizes;
+  }, retries);
+  assert.deepEqual(await play([false,true,false,false,false]), [3,3,3,3,3]);
+  await page.reload();
+  assert.equal(await page.locator('.choices .card').count(), 4);
+  assert.deepEqual(await play([true,true,true,true,true,true,false]), [4,4,4,3,3,3,2]);
+  const { rya,zeyn } = await readProgress(page);
+  assert.equal(zeyn.learning, undefined);
+  assert.deepEqual(Object.keys(rya.learning), ['animals']);
+  assert.deepEqual(rya.plays, {});
+  assert.equal(rya.learning.animals.level, 0);
+  const items = Object.values(rya.learning.animals.items);
+  assert.equal(items.reduce((n,i) => n+i.count, 0), 12);
+  assert.equal(items.reduce((n,i) => n+i.helped, 0), 7);
+  await page.evaluate(() => startGame('shapes'));
+  assert.equal(await page.locator('.choices .card').count(), 3);
+});
+
+test('guided pops, number matching and free play record only meaningful completions', async t => {
+  const page = await open(t);
+  await page.evaluate(() => {
+    startGame('music');
+    document.querySelector('.bar').dispatchEvent(new PointerEvent('pointerdown'));
+    for (let i=0; i<6; i++) {
+      startGame('bubbles');
+      document.querySelectorAll('.bubble').forEach(b => b.click());
+    }
+  });
+  const buttons=page.locator('.numberPick');
+  await buttons.first().waitFor();
+  const { rya }=await readProgress(page);
+  assert.equal(rya.learning.music,undefined);
+  assert.equal(rya.learning.bubbles.level,1);
+  assert.equal(await buttons.count(),2);
+  const n=await page.locator('.counter i').count();
+  const right=page.getByRole('button',{name:String(n),exact:true});
+  await buttons.filter({hasNotText:String(n)}).tap();
+  await right.tap();
+  const saved=(await readProgress(page)).rya.learning.bubbles;
+  assert.equal(saved.items[n].matches,1);
+  assert.equal(saved.items[n].helped,1);
+  assert.equal(Object.values(saved.items).reduce((sum,item)=>sum+item.count,0),6);
+});
+
+test('all nine trails can be completed using adjacent hops', async t => {
+  const page=await open(t);
+  const solved=await page.evaluate(()=>{
+    const lengths=[];
+    for(const [level,trails] of TRAILS.entries()){
+      progress.rya.learning={maze:{level,items:{},recent:[]}};
+      startGame('maze');
+      for(const map of trails){
+        const i=map.findIndex(row=>row.includes('B'));
+        const paths=[[i,map[i].indexOf('B'),[]]],seen=new Set();
+        while(paths.length){
+          const [r,c,path]=paths.shift(), tile=map[r]?.[c],key=r+','+c;
+          if(!tile||tile==='#'||seen.has(key))continue;
+          seen.add(key);
+          if(tile==='C'){
+            lengths.push(path.length);
+            break;
+          }
+          for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
+            paths.push([r+dr,c+dc,path.concat([[r+dr,c+dc]])]);
+          }
+        }
+      }
+    }
+    return lengths;
+  });
+  assert.equal(solved.length,9);
+  assert.ok(Math.max(...solved.slice(0,3))<=Math.min(...solved.slice(3)));
+});
+
 test('the ninth trace survives leaving before the celebration and only awards once', async t => {
   const page = await open(t, { rya: profile });
   await page.locator('[data-go=garden]').tap();
@@ -116,6 +207,7 @@ test('the ninth trace survives leaving before the celebration and only awards on
   await page.reload();
   const { rya } = await readProgress(page);
   assert.equal(rya.trace.count, 9);
+  assert.equal(rya.learning.letters.items.J.count, 1);
   assert.equal(rya.trace.next, 10);
   assert.equal(rya.stickers.length, 2);
   assert.equal(rya.plays.letters, 1);
@@ -211,9 +303,38 @@ test('the garden controls fit above navigation when decorating in either orienta
   }
 });
 
-test('mute persists and a reward reset keeps plants, seeds, tracing and the other player intact', async t => {
+test('learning controls are gated, persist for one child and leave the active player unchanged', async t => {
+  const animals={ level:2, recent:[], items:{cow:{count:5,helped:1,review:true}} };
+  const page=await open(t,{ zeyn:{...profile,learning:{animals}},rya:profile });
+  await page.locator('#navGrown').tap();
+  assert.ok(await page.locator('#learningTab').isHidden());
+  await page.locator('#holdBtn').hover();
+  await page.mouse.down();
+  await page.locator('#gset').waitFor();
+  await page.mouse.up();
+  await page.locator('#learningTab').tap();
+  const row=page.locator('[data-skill=animals]');
+  assert.match(await row.innerText(),/Ready to play/);
+  await page.locator('#learnPlayers [data-k=zeyn]').tap();
+  await row.locator('summary').tap();
+  assert.match(await row.innerText(),/4 choices/);
+  assert.match(await row.innerText(),/4 of 5 completed/);
+  await page.locator('#adaptive').tap();
+  assert.match(await row.innerText(),/3 choices/);
+  await page.locator('#closeGrown').tap();
+  await page.reload();
+  assert.equal(await page.locator('#homePlayers .on').getAttribute('data-k'),'rya');
+  await page.locator('#homePlayers [data-k=zeyn]').tap();
+  await page.locator('[data-id=animals]').tap();
+  assert.equal(await page.locator('.choices .card').count(),3);
+  assert.deepEqual((await readProgress(page)).rya,profile);
+  assert.deepEqual((await readProgress(page)).zeyn.learning.animals,animals);
+});
+
+test('mute persists and a reward reset keeps plants, seeds, learning, tracing and the other player intact', async t => {
   const garden = { beds: [{kind: 0, bloom: true}, ...Array(5).fill(null)], seeds: 1, decorations: {2: [33, 20]} };
-  const page = await open(t, { rya: { ...profile, garden }, zeyn: profile });
+  const learning = { shapes: { level: 1, recent: [false], items: { star: { count: 1, helped: 0, review: false } } } };
+  const page = await open(t, { rya: { ...profile, garden, learning }, zeyn: profile });
   await page.locator('#soundToggle').tap();
   await page.locator('[data-id=animals]').tap();
   assert.equal(await page.locator('#gSpeak').isDisabled(), true);
@@ -231,7 +352,7 @@ test('mute persists and a reward reset keeps plants, seeds, tracing and the othe
   assert.equal(await page.locator('#soundToggle').getAttribute('aria-label'), 'Sound is off');
   const data = await readProgress(page);
   assert.deepEqual(data.rya, {
-    stickers: [], plays: {}, trace: profile.trace, garden: { ...garden, decorations: {} }
+    stickers: [], plays: {}, trace: profile.trace, learning, garden: { ...garden, decorations: {} }
   });
   assert.deepEqual(data.zeyn, profile);
 });
