@@ -12,7 +12,7 @@ const types = { html: 'text/html', js: 'text/javascript', webmanifest: 'applicat
 let browser, url, pageStatus = 200;
 const server = createServer((req, res) => {
   const file = req.url.slice('/play-garden/'.length) || 'index.html';
-  if (!/^(index\.html|sw\.js|manifest\.webmanifest|garden\.(js|css|svg)|[\w-]+\.png)$/.test(file)) {
+  if (!/^(index\.html|sw\.js|manifest\.webmanifest|garden\.(js|css|svg)|activities\.(js|css)|[\w-]+\.png)$/.test(file)) {
     return res.writeHead(404).end();
   }
   if (pageStatus === 'disconnected') return req.socket.destroy();
@@ -59,7 +59,7 @@ test('games keep the prompt, choices and feedback on screen after rotation', asy
       exitGame();
       const top = document.querySelector('.nav').getBoundingClientRect().top;
       if (innerWidth >= 768 || innerHeight >= 840) {
-        if (document.querySelectorAll('.tile').length !== 8 ||
+        if (document.querySelectorAll('.tile').length !== 12 ||
             document.querySelector('.tile:last-child').getBoundingClientRect().bottom > top) errors.push('home');
       }
       for (const id of ORDER) {
@@ -357,6 +357,125 @@ test('mute persists and a reward reset keeps plants, seeds, learning, tracing an
   assert.deepEqual(data.zeyn, profile);
 });
 
+test('sound and pattern games reward the last round once and keep retry history', async t => {
+  const page = await open(t);
+  await page.clock.install();
+  await page.locator('#soundToggle').tap();
+  await page.locator('[data-id=phonics]').tap();
+  await page.locator('.soundCue').waitFor();
+  assert.equal(await page.locator('.listen:visible').count(), 0);
+  for (let i=0; i<4; i++) {
+    const word = await page.locator('.soundWord').textContent();
+    const buttons = page.locator('.wordPick');
+    const words = await buttons.evaluateAll(list => list.map(el => el.getAttribute('aria-label')));
+    const sound = w => w[0]==='c'?'k':w[0];
+    assert.equal(words.filter(w => sound(w)===sound(word)).length, 1);
+    assert.ok(!words.includes(word));
+    if (!i) await buttons.nth(words.findIndex(w => w[0]!==word[0])).tap();
+    await buttons.nth(words.findIndex(w => w[0]===word[0])).tap();
+    if (i<3) await page.clock.fastForward(3300);
+  }
+  await page.locator('#gBack').tap();
+  await page.locator('[data-id=patterns]').tap();
+  await page.locator('.missingCargo').waitFor();
+  for (let i=0; i<4; i++) {
+    const items=await page.locator('.wagon[aria-label]').evaluateAll(list=>list.map(el=>el.getAttribute('aria-label')));
+    // Infer the next object from the sequence shown to the child.
+    const period=[2,3].find(n => items.every((v,j)=>v===items[j%n]));
+    assert.ok(period);
+    const next=items[items.length%period];
+    await page.getByRole('button',{name:next,exact:true}).tap();
+    await page.clock.fastForward(2600);
+  }
+  await page.locator('#party').waitFor();
+  const {rya}=await readProgress(page);
+  assert.deepEqual(rya.plays,{phonics:1,patterns:1});
+  assert.equal(rya.garden.seeds,3);
+  assert.equal(rya.stickers.length,2);
+  assert.deepEqual(rya.learning.phonics.recent,[true,false,false,false]);
+  assert.deepEqual(rya.learning.patterns.recent,[false,false,false,false]);
+});
+
+test('memory cards ignore repeat taps and give one reward per finished board', async t => {
+  const page=await open(t);
+  await page.clock.install();
+  await page.locator('[data-id=memory]').tap();
+  await page.locator('.pairCard').first().waitFor();
+  assert.equal(await page.locator('.pairCard').count(),6);
+  const flip = i => page.locator('.pairCard').nth(i).evaluate(b=>{b.click();return b.textContent});
+  const unmatched=new Map();
+  for(let i=0; i<6; i++){
+    const picture=await flip(i);
+    await flip(i);
+    assert.equal(await page.locator('.faceUp:not(.matched)').count(),1);
+    if(unmatched.has(picture)){
+      await flip(unmatched.get(picture));
+      unmatched.delete(picture);
+    }else{
+      unmatched.set(picture,i);
+      // Turn over another card to close this pair, or keep a lucky match.
+      const other=await flip(i+1);
+      if(other===picture){unmatched.delete(picture);i++}
+      else{
+        assert.equal(await page.locator('.faceUp:not(.matched)').count(),2);
+        await page.clock.fastForward(1300);
+      }
+    }
+  }
+  assert.equal(await page.locator('.matched').count(),6);
+  const {rya}=await readProgress(page);
+  assert.equal(rya.learning.memory.items['3 pairs'].count,1);
+  assert.equal(rya.garden.seeds,2);
+  assert.equal(rya.plays.memory,1);
+});
+
+test('each child can finish their own name without changing alphabet progress', async t => {
+  const page=await open(t,{rya:profile});
+  const trace=async letter=>{
+    assert.equal(await page.locator('.nameStrip .on').textContent(),letter);
+    await page.evaluate(()=>{
+      const svg=document.querySelector('.traceSvg');
+      for(const path of svg.querySelectorAll('.ink')){
+        for(let j=0;j<=44;j++){
+          const pt=path.getPointAtLength(path.getTotalLength()*j/44).matrixTransform(path.getScreenCTM());
+          svg.dispatchEvent(new PointerEvent(j?'pointermove':'pointerdown',{clientX:pt.x,clientY:pt.y}));
+        }
+        svg.dispatchEvent(new PointerEvent('pointerup'));
+      }
+    });
+  };
+  await page.locator('[data-id=name]').tap();
+  await trace('R');
+  assert.equal((await readProgress(page)).rya.nameTrace.next,1);
+  await page.reload();
+  await page.locator('.nameStrip .on').waitFor();
+  assert.equal(await page.locator('.nameStrip .on').textContent(),'y');
+  await page.locator('#gBack').tap();
+  await page.locator('#homePlayers [data-k=zeyn]').tap();
+  await page.clock.install();
+  for(const name of ['Zeyn','Rya']){
+    await page.locator('[data-id=name]').tap();
+    await page.locator('.nameStrip').waitFor();
+    assert.equal(await page.locator('.nameStrip').textContent(),name);
+    for(const letter of name==='Rya'?'ya':name){
+      await trace(letter);
+      await page.clock.fastForward(1500);
+    }
+    await page.locator('#gBack').tap();
+    await page.locator('#homePlayers [data-k=rya]').tap();
+  }
+  const {rya,zeyn}=await readProgress(page);
+  assert.deepEqual(rya.trace,profile.trace);
+  assert.equal(zeyn.trace,undefined);
+  for(const p of [rya,zeyn]){
+    assert.deepEqual(p.nameTrace,{next:0,count:1});
+    assert.equal(p.plays.name,1);
+  }
+  assert.equal(rya.learning.name.items.a.count,1);
+  assert.equal(zeyn.learning.name.items.e.count,1);
+});
+
+
 test('an interrupted upgrade leaves games playable and credits the garden on recovery', async t => {
   const page = await browser.newPage({ serviceWorkers: 'block' });
   t.after(() => page.close());
@@ -382,13 +501,17 @@ test('a failed navigation cannot replace the offline game', async t => {
   try {
     pageStatus = 503;
     await page.goto(url + 'index.html');
-    assert.equal(await page.locator('.tile').count(), 8);
+    assert.equal(await page.locator('.tile').count(), 12);
     // Close the actual HTTP connection. WebKit can abort the navigation before
     // it reaches the service worker when using Playwright's offline switch.
     pageStatus = 'disconnected';
     if (engine === 'chromium') await page.context().setOffline(true);
     await page.goto(url);
-    assert.equal(await page.locator('.tile').count(), 8);
+    assert.equal(await page.locator('.tile').count(), 12);
+    await page.locator('[data-id=phonics]').tap();
+    await page.locator('.soundCue').waitFor();
+    assert.equal(await page.locator('.wordPick').count(),3);
+    await page.locator('#gBack').tap();
     await page.locator('[data-id=monster]').tap();
     assert.equal(await page.locator('.foods .card').count(), 3);
     await page.locator('#gBack').tap();
